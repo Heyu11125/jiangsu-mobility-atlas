@@ -1,2 +1,65 @@
-# jiangsu-mobility-atlas
-江苏人口流动图谱 | Explore six years of estimated trips across 13 Jiangsu cities. Interactive flow maps, 78 city pairs and reproducible next-day forecast evaluation, 2020–2025.
+# 江苏人口流动图谱 · Jiangsu Mobility Atlas
+
+[在线探索](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)　·　[English](README.en.md)　·　[数据完整性核查](docs/COVERAGE.md)　·　[方法与复现](docs/METHODS.md)　·　[引用和来源](docs/SOURCES.md)
+
+[![2025 年 10 月 1 日，南京流向江苏省内其他 12 市的估算人次与全年趋势](web/cover.png)](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)
+
+春节前后，苏州与盐城之间的**主要出行方向发生了多大变化**？从江苏 13 座城市的逐日流向出发，比较 78 对城市，查看哪些日期和线路有记录，再检验节假日信息能否改善次日流量估计。
+
+本项目以 2020–2025 年 [DIMNet-CPC v3](https://doi.org/10.6084/m9.figshare.33154163.v3) 为基础。每条线表示一天内一个方向的**估算人次**。同一个人可以多次出行。图谱无法识别个人轨迹、出行目的或定居迁移。
+
+## 从三个问题开始
+
+| 点击案例进入对应视图 | 数据能回答什么 |
+| --- | --- |
+| [春节前后，苏州和盐城之间往哪走？](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&a=4&b=8&from=20250125&to=20250203) | 2025 年 1 月 25–27 日，苏州至盐城占双向合计的 **91.1%**。2 月 1–3 日降至 **13.5%**。两个窗口均为周六至周一，假期和调休安排不同。 |
+| [南京和扬州的周末有多忙？](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&a=0&b=9&from=20250301&to=20250331) | 2025 年 3 月，周六与周日的双向日均人次比周一至周五高 **43.1%**。 |
+| [当月哪对城市往来最多？](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&a=1&b=4&from=20250301&to=20250331) | 无锡与苏州双向合计 **1,694.71 万人次**，在 78 对城市中排名第一。 |
+
+[每日地图](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)支持切换中心城市、流向和范围，点选线路、移动时间轴、复制当前视图、导出 CSV。另可[比较城市指标](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=cities&city=0&year=2024&metric=population)或[检查逐日预测误差](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=forecast)。提供中文与英文界面。
+
+## 这些数据有多完整？
+
+- 2,192 个自然日中，**2,029 天**有省内全部 156 个方向的估计，14 天部分缺失，149 天整日缺失。[2025 年 5 月 22 日](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&city=0&dir=out&scope=province&day=20250522)只有 28 个方向。未披露的线路保留为未知。
+- 从 102,212,973 行源文件筛出 10,081,559 条名录内涉苏跨城记录，包含 318,431 条省内记录与 9,763,128 条跨省记录。六个年包的文件日期全部核过，另抽查 23 天的日表内容。
+- 上游使用**逐日全国换算系数**。原作者的 55 条外部验证没有覆盖江苏。该项目没有为江苏另加未经验证的系数。打开地图的「查覆盖」可查看当日情况，也可[下载逐日核查表](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about)。
+
+## 次日回测
+
+按城市分别预测流向省内其余 12 市的估算人次。用 2023 年数据训练，2024 年选惩罚系数，合并两年重新拟合后，在 2025 年的 300 个合格日期、3,900 个城市日上比较。
+
+| 模型 | 前一日 | 上周同日 | 四周同日中位数 | 基础岭回归 | 节假日岭回归 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| WAPE | 11.43% | 18.93% | 13.56% | 7.86% | **6.91%** |
+
+节假日版本在检查原回测后设计，结果属于探索性比较。参考值本身是事后校准的估算，误差只描述模型与这些估算之间的差异。[查看实验设计与敏感性检查](docs/METHODS.md)
+
+## 本地运行
+
+```sh
+git clone https://github.com/Heyu11125/jiangsu-mobility-atlas.git
+cd jiangsu-mobility-atlas
+python -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+在现代浏览器打开 [本地页面](http://127.0.0.1:8000/)。静态站点无需密钥、数据库或前端构建。跨省数据按需解压，需要浏览器支持 `DecompressionStream`。
+
+使用 Node.js 18 或更新版本检查已提交的数据、重算三个案例并生成可直接双击打开的单文件离线版。
+
+```sh
+node tests/atlas.cjs
+node research/verify-cases.cjs
+node tools/offline.cjs atlas-offline.html https://jiangsu-flow-atlas.russetshore512.chatgpt.site/
+```
+
+| 目录 | 内容 |
+| --- | --- |
+| [web](web/) | Canvas 底图、SVG 流向、双语视图与经过筛选的数据 |
+| [research](research/) | 数据提取、缺失与极值检查、案例复算、模型和独立验证 |
+| [tests](tests/) | 浏览器共用算法、数据完整性与回测一致性检查 |
+| [tools](tools/) | 区域底图、分享封面和离线单文件生成 |
+| [docs](docs/) | 核查报告、复现步骤和使用范围 |
+
+## 引用
+
+图谱、筛选与回测由 [Heyu11125](https://github.com/Heyu11125) 整理。原始模型输出来自 Zhibang Xu, Hua Zheng, Gang Xu & Jinfeng Ma (2026), [DIMNet-CPC v3](https://doi.org/10.6084/m9.figshare.33154163.v3), Figshare，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。底图由 [Natural Earth](https://www.naturalearthdata.com/) 公有领域矢量裁剪生成。详见[来源和许可边界](docs/SOURCES.md)。

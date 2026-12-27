@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081724">
+  <meta name="color-scheme" content="dark light">
+  <title>江苏人口流动图谱 · Jiangsu Mobility Atlas</title>
+  <meta name="description" content="探索 2020–2025 年江苏 13 市逐日城际出行估算。回放人口流向，比较 78 对城市，复核节假日预测误差。">
+  <meta property="og:title" content="江苏人口流动图谱 · Jiangsu Mobility Atlas">
+  <meta property="og:description" content="六年、十三座城市，观察春节流向反转与城际出行节奏。Explore daily intercity travel estimates and forecast errors.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Heyu11125/jiangsu-mobility-atlas/main/web/cover.png">
+  <meta property="og:image:alt" content="2025 年 10 月 1 日，南京流向江苏省内其他 12 市的估算出行量。">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Heyu11125">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./atlas.css">
+</head>
+<body>
+  <a id="skip" href="#content">跳至图谱</a>
+  <header id="top"></header>
+  <main id="content" tabindex="-1">
+    <div id="boot" role="status">
+      <div class="loader"></div>
+      <h1>江苏人口流动图谱</h1>
+      <p>Jiangsu Mobility Atlas</p>
+      <noscript>请启用 JavaScript 查看交互图谱。Enable JavaScript to view the atlas.</noscript>
+    </div>
+  </main>
+  <dialog id="modal" aria-labelledby="dialogtitle">
+    <div class="dhead"><h2 id="dialogtitle"></h2><button id="dismiss" class="quiet" aria-label="关闭">×</button></div>
+    <div id="dialogbody"></div>
+  </dialog>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <script src="./metrics.js" defer></script>
+  <script src="./common.js" defer></script>
+  <script src="./map.js" defer></script>
+  <script src="./cartography.js" defer></script>
+  <script src="./charts.js" defer></script>
+  <script src="./quality.js" defer></script>
+  <script src="./views.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

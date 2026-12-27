@@ -1,0 +1,957 @@
+{
+  "2020": {
+    "year": 2020,
+    "units": {
+      "population": "万人",
+      "gdp": "亿元",
+      "passengers": "万人次",
+      "roadKm": "公里",
+      "expresswayKm": "公里"
+    },
+    "notes": [
+      "常住人口取年末值，地区生产总值按当年价格统计。各市数值不直接加总为全省 GDP。",
+      "公路客运量按全年人次计。2020 至 2023 年不含公交车和出租车，2024 年统计范围有所扩大，历年数值请结合当年统计口径理解。",
+      "年度数据仅供了解城市规模与交通条件，无法据此还原每日跨市流量。"
+    ],
+    "sources": [
+      {
+        "label": "江苏省统计局《江苏统计年鉴2021》表 19-2 三大区域经济社会基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2021/nj19/nj1902.htm"
+      },
+      {
+        "label": "江苏省统计局《江苏统计年鉴2024》表 13-1 交通运输基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2024/nj13/nj1301.htm"
+      }
+    ],
+    "cities": [
+      {
+        "code": "320100",
+        "name": "南京",
+        "population": 931.97,
+        "gdp": 14817.95,
+        "passengers": 6016,
+        "roadKm": 9793,
+        "expresswayKm": 538
+      },
+      {
+        "code": "320200",
+        "name": "无锡",
+        "population": 746.4,
+        "gdp": 12370.48,
+        "passengers": 3763,
+        "roadKm": 7983,
+        "expresswayKm": 277
+      },
+      {
+        "code": "320300",
+        "name": "徐州",
+        "population": 908.39,
+        "gdp": 7319.77,
+        "passengers": 6672,
+        "roadKm": 15918,
+        "expresswayKm": 464
+      },
+      {
+        "code": "320400",
+        "name": "常州",
+        "population": 527.96,
+        "gdp": 7805.32,
+        "passengers": 2873,
+        "roadKm": 8715,
+        "expresswayKm": 340
+      },
+      {
+        "code": "320500",
+        "name": "苏州",
+        "population": 1274.96,
+        "gdp": 20170.45,
+        "passengers": 20474,
+        "roadKm": 11742,
+        "expresswayKm": 614
+      },
+      {
+        "code": "320600",
+        "name": "南通",
+        "population": 772.8,
+        "gdp": 10036.31,
+        "passengers": 4636,
+        "roadKm": 17409,
+        "expresswayKm": 487
+      },
+      {
+        "code": "320700",
+        "name": "连云港",
+        "population": 460.1,
+        "gdp": 3277.07,
+        "passengers": 2922,
+        "roadKm": 12105,
+        "expresswayKm": 354
+      },
+      {
+        "code": "320800",
+        "name": "淮安",
+        "population": 455.92,
+        "gdp": 4025.37,
+        "passengers": 4151,
+        "roadKm": 13610,
+        "expresswayKm": 402
+      },
+      {
+        "code": "320900",
+        "name": "盐城",
+        "population": 671.06,
+        "gdp": 5953.38,
+        "passengers": 4451,
+        "roadKm": 21920,
+        "expresswayKm": 396
+      },
+      {
+        "code": "321000",
+        "name": "扬州",
+        "population": 456.1,
+        "gdp": 6048.33,
+        "passengers": 2073,
+        "roadKm": 9632,
+        "expresswayKm": 294
+      },
+      {
+        "code": "321100",
+        "name": "镇江",
+        "population": 321.1,
+        "gdp": 4220.09,
+        "passengers": 2045,
+        "roadKm": 6890,
+        "expresswayKm": 193
+      },
+      {
+        "code": "321200",
+        "name": "泰州",
+        "population": 451.68,
+        "gdp": 5312.77,
+        "passengers": 4248,
+        "roadKm": 9980,
+        "expresswayKm": 320
+      },
+      {
+        "code": "321300",
+        "name": "宿迁",
+        "population": 498.82,
+        "gdp": 3262.37,
+        "passengers": 3340,
+        "roadKm": 12405,
+        "expresswayKm": 247
+      }
+    ]
+  },
+  "2021": {
+    "year": 2021,
+    "units": {
+      "population": "万人",
+      "gdp": "亿元",
+      "passengers": "万人次",
+      "roadKm": "公里",
+      "expresswayKm": "公里"
+    },
+    "notes": [
+      "常住人口取年末值，地区生产总值按当年价格统计。各市数值不直接加总为全省 GDP。",
+      "公路客运量按全年人次计。2020 至 2023 年不含公交车和出租车，2024 年统计范围有所扩大，历年数值请结合当年统计口径理解。",
+      "年度数据仅供了解城市规模与交通条件，无法据此还原每日跨市流量。",
+      "省级总里程与分市加总数存在明显差异，相关里程暂不展示。"
+    ],
+    "sources": [
+      {
+        "label": "江苏省统计局《江苏统计年鉴2022》表 19-2 三大区域经济社会基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2022/nj19/nj1902.htm"
+      },
+      {
+        "label": "江苏省统计局《江苏统计年鉴2024》表 13-1 交通运输基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2024/nj13/nj1301.htm"
+      }
+    ],
+    "cities": [
+      {
+        "code": "320100",
+        "name": "南京",
+        "population": 942.34,
+        "gdp": 16355.33,
+        "passengers": 5608,
+        "roadKm": 9746,
+        "expresswayKm": null
+      },
+      {
+        "code": "320200",
+        "name": "无锡",
+        "population": 747.95,
+        "gdp": 14003.24,
+        "passengers": 6393,
+        "roadKm": 7803,
+        "expresswayKm": null
+      },
+      {
+        "code": "320300",
+        "name": "徐州",
+        "population": 902.85,
+        "gdp": 8117.44,
+        "passengers": 3519,
+        "roadKm": 15859,
+        "expresswayKm": null
+      },
+      {
+        "code": "320400",
+        "name": "常州",
+        "population": 534.96,
+        "gdp": 8807.58,
+        "passengers": 1862,
+        "roadKm": 8499,
+        "expresswayKm": null
+      },
+      {
+        "code": "320500",
+        "name": "苏州",
+        "population": 1284.78,
+        "gdp": 22718.34,
+        "passengers": 14304,
+        "roadKm": 11558,
+        "expresswayKm": null
+      },
+      {
+        "code": "320600",
+        "name": "南通",
+        "population": 773.3,
+        "gdp": 11026.94,
+        "passengers": 2044,
+        "roadKm": 17520,
+        "expresswayKm": null
+      },
+      {
+        "code": "320700",
+        "name": "连云港",
+        "population": 460.2,
+        "gdp": 3727.92,
+        "passengers": 1646,
+        "roadKm": 12203,
+        "expresswayKm": null
+      },
+      {
+        "code": "320800",
+        "name": "淮安",
+        "population": 456.22,
+        "gdp": 4550.13,
+        "passengers": 1761,
+        "roadKm": 13616,
+        "expresswayKm": null
+      },
+      {
+        "code": "320900",
+        "name": "盐城",
+        "population": 671.3,
+        "gdp": 6617.39,
+        "passengers": 2949,
+        "roadKm": 22082,
+        "expresswayKm": null
+      },
+      {
+        "code": "321000",
+        "name": "扬州",
+        "population": 457.7,
+        "gdp": 6696.43,
+        "passengers": 667,
+        "roadKm": 9688,
+        "expresswayKm": null
+      },
+      {
+        "code": "321100",
+        "name": "镇江",
+        "population": 321.72,
+        "gdp": 4763.42,
+        "passengers": 1661,
+        "roadKm": 6874,
+        "expresswayKm": null
+      },
+      {
+        "code": "321200",
+        "name": "泰州",
+        "population": 452.18,
+        "gdp": 6025.26,
+        "passengers": 1070,
+        "roadKm": 10094,
+        "expresswayKm": null
+      },
+      {
+        "code": "321300",
+        "name": "宿迁",
+        "population": 499.9,
+        "gdp": 3719.01,
+        "passengers": 303,
+        "roadKm": 12494,
+        "expresswayKm": null
+      }
+    ]
+  },
+  "2022": {
+    "year": 2022,
+    "units": {
+      "population": "万人",
+      "gdp": "亿元",
+      "passengers": "万人次",
+      "roadKm": "公里",
+      "expresswayKm": "公里"
+    },
+    "notes": [
+      "常住人口取年末值，地区生产总值按当年价格统计。各市数值不直接加总为全省 GDP。",
+      "公路客运量按全年人次计。2020 至 2023 年不含公交车和出租车，2024 年统计范围有所扩大，历年数值请结合当年统计口径理解。",
+      "年度数据仅供了解城市规模与交通条件，无法据此还原每日跨市流量。",
+      "省级总里程与分市加总数存在明显差异，相关里程暂不展示。"
+    ],
+    "sources": [
+      {
+        "label": "江苏省统计局《江苏统计年鉴2023》表 19-2 三大区域经济社会基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2023/nj19/nj1902.htm"
+      },
+      {
+        "label": "江苏省统计局《江苏统计年鉴2024》表 13-1 交通运输基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2024/nj13/nj1301.htm"
+      }
+    ],
+    "cities": [
+      {
+        "code": "320100",
+        "name": "南京",
+        "population": 949.11,
+        "gdp": 16907.85,
+        "passengers": 4871,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320200",
+        "name": "无锡",
+        "population": 749.08,
+        "gdp": 14850.82,
+        "passengers": 5292,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320300",
+        "name": "徐州",
+        "population": 901.85,
+        "gdp": 8457.84,
+        "passengers": 1498,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320400",
+        "name": "常州",
+        "population": 536.62,
+        "gdp": 9550.06,
+        "passengers": 1533,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320500",
+        "name": "苏州",
+        "population": 1291.06,
+        "gdp": 23958.34,
+        "passengers": 12958,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320600",
+        "name": "南通",
+        "population": 774.35,
+        "gdp": 11379.6,
+        "passengers": 957,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320700",
+        "name": "连云港",
+        "population": 460.05,
+        "gdp": 4005.03,
+        "passengers": 1142,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320800",
+        "name": "淮安",
+        "population": 455.31,
+        "gdp": 4742.42,
+        "passengers": 793,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320900",
+        "name": "盐城",
+        "population": 668.97,
+        "gdp": 7079.78,
+        "passengers": 1057,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "321000",
+        "name": "扬州",
+        "population": 458.29,
+        "gdp": 7104.98,
+        "passengers": 563,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "321100",
+        "name": "镇江",
+        "population": 322.22,
+        "gdp": 5017.04,
+        "passengers": 1064,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "321200",
+        "name": "泰州",
+        "population": 450.56,
+        "gdp": 6401.77,
+        "passengers": 792,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "321300",
+        "name": "宿迁",
+        "population": 497.53,
+        "gdp": 4111.98,
+        "passengers": 132,
+        "roadKm": null,
+        "expresswayKm": null
+      }
+    ]
+  },
+  "2023": {
+    "year": 2023,
+    "units": {
+      "population": "万人",
+      "gdp": "亿元",
+      "passengers": "万人次",
+      "roadKm": "公里",
+      "expresswayKm": "公里"
+    },
+    "notes": [
+      "常住人口取年末值，地区生产总值按当年价格统计。各市数值不直接加总为全省 GDP。",
+      "公路客运量按全年人次计。2020 至 2023 年不含公交车和出租车，2024 年统计范围有所扩大，历年数值请结合当年统计口径理解。",
+      "年度数据仅供了解城市规模与交通条件，无法据此还原每日跨市流量。"
+    ],
+    "sources": [
+      {
+        "label": "江苏省统计局《江苏统计年鉴2024》表 19-2 三大区域经济社会基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2024/nj19/nj1902.htm"
+      },
+      {
+        "label": "江苏省统计局《江苏统计年鉴2024》表 13-12 分市交通运输基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2024/nj13/nj1312.htm"
+      },
+      {
+        "label": "江苏省统计局《江苏统计年鉴2024》表 13-1 交通运输基本情况",
+        "url": "https://tj.jiangsu.gov.cn/2024/nj13/nj1301.htm"
+      }
+    ],
+    "cities": [
+      {
+        "code": "320100",
+        "name": "南京",
+        "population": 954.7,
+        "gdp": 17421.4,
+        "passengers": 6693,
+        "roadKm": 9893,
+        "expresswayKm": 553
+      },
+      {
+        "code": "320200",
+        "name": "无锡",
+        "population": 749.5,
+        "gdp": 15456.19,
+        "passengers": 6276,
+        "roadKm": 7645,
+        "expresswayKm": 324
+      },
+      {
+        "code": "320300",
+        "name": "徐州",
+        "population": 902,
+        "gdp": 8900.44,
+        "passengers": 2535,
+        "roadKm": 15999,
+        "expresswayKm": 464
+      },
+      {
+        "code": "320400",
+        "name": "常州",
+        "population": 537.5,
+        "gdp": 10116.36,
+        "passengers": 1782,
+        "roadKm": 8411,
+        "expresswayKm": 379
+      },
+      {
+        "code": "320500",
+        "name": "苏州",
+        "population": 1295.8,
+        "gdp": 24653.37,
+        "passengers": 13031,
+        "roadKm": 11322,
+        "expresswayKm": 620
+      },
+      {
+        "code": "320600",
+        "name": "南通",
+        "population": 774.85,
+        "gdp": 11813.27,
+        "passengers": 1676,
+        "roadKm": 17561,
+        "expresswayKm": 482
+      },
+      {
+        "code": "320700",
+        "name": "连云港",
+        "population": 459.4,
+        "gdp": 4363.61,
+        "passengers": 1663,
+        "roadKm": 12270,
+        "expresswayKm": 354
+      },
+      {
+        "code": "320800",
+        "name": "淮安",
+        "population": 453.8,
+        "gdp": 5015.06,
+        "passengers": 816,
+        "roadKm": 13791,
+        "expresswayKm": 400
+      },
+      {
+        "code": "320900",
+        "name": "盐城",
+        "population": 668.9,
+        "gdp": 7403.87,
+        "passengers": 1250,
+        "roadKm": 22283,
+        "expresswayKm": 417
+      },
+      {
+        "code": "321000",
+        "name": "扬州",
+        "population": 458.5,
+        "gdp": 7423.26,
+        "passengers": 782,
+        "roadKm": 9687,
+        "expresswayKm": 308
+      },
+      {
+        "code": "321100",
+        "name": "镇江",
+        "population": 322.6,
+        "gdp": 5264.07,
+        "passengers": 1005,
+        "roadKm": 6984,
+        "expresswayKm": 209
+      },
+      {
+        "code": "321200",
+        "name": "泰州",
+        "population": 450.7,
+        "gdp": 6731.66,
+        "passengers": 1167,
+        "roadKm": 10205,
+        "expresswayKm": 323
+      },
+      {
+        "code": "321300",
+        "name": "宿迁",
+        "population": 497.75,
+        "gdp": 4398.07,
+        "passengers": 228,
+        "roadKm": 12684,
+        "expresswayKm": 296
+      }
+    ]
+  },
+  "2024": {
+    "year": 2024,
+    "units": {
+      "population": "万人",
+      "gdp": "亿元",
+      "passengers": "万人次",
+      "roadKm": "公里",
+      "expresswayKm": "公里"
+    },
+    "notes": [
+      "常住人口取年末值，地区生产总值按当年价格统计。各市数值不直接加总为全省 GDP。",
+      "全年公路客运量按运输人次计，包含班车、包车、部分跨区域公交和出租汽车客运，不含铁路、民航及私家车出行。自 2024 年起统计范围有调整，不宜直接跨年比较。",
+      "年度数据仅供了解城市规模与交通条件，无法据此还原每日跨市流量。"
+    ],
+    "sources": [
+      {
+        "label": "江苏省统计局《江苏统计年鉴2025》表 20-1 人口",
+        "url": "https://tj.jiangsu.gov.cn/2025/nj20/nj2001.htm"
+      },
+      {
+        "label": "江苏省统计局《江苏统计年鉴2025》表 20-4 地区生产总值",
+        "url": "https://tj.jiangsu.gov.cn/2025/nj20/nj2004.htm"
+      },
+      {
+        "label": "《江苏统计年鉴2025》表 13-12 分市交通运输基本情况（转载）",
+        "url": "https://www.tjnjdata.com/navipage-n3026010506000286.html"
+      },
+      {
+        "label": "《2024年江苏省国民经济和社会发展统计公报》表 6、注 7",
+        "url": "https://www.jiangsu.gov.cn/module/download/downfile.jsp?classid=0&filename=5d8e39bd308040dbb1985759563b5e48.pdf#page=8"
+      }
+    ],
+    "cities": [
+      {
+        "code": "320100",
+        "name": "南京",
+        "population": 957.7,
+        "gdp": 18500.81,
+        "passengers": 7503,
+        "roadKm": 9775,
+        "expresswayKm": 549
+      },
+      {
+        "code": "320200",
+        "name": "无锡",
+        "population": 750.5,
+        "gdp": 16263.29,
+        "passengers": 11432,
+        "roadKm": 7637,
+        "expresswayKm": 324
+      },
+      {
+        "code": "320300",
+        "name": "徐州",
+        "population": 901,
+        "gdp": 9537.12,
+        "passengers": 7286,
+        "roadKm": 16080,
+        "expresswayKm": 464
+      },
+      {
+        "code": "320400",
+        "name": "常州",
+        "population": 538.6,
+        "gdp": 10813.59,
+        "passengers": 4539,
+        "roadKm": 8310,
+        "expresswayKm": 379
+      },
+      {
+        "code": "320500",
+        "name": "苏州",
+        "population": 1298.7,
+        "gdp": 26726.98,
+        "passengers": 21102,
+        "roadKm": 11187,
+        "expresswayKm": 620
+      },
+      {
+        "code": "320600",
+        "name": "南通",
+        "population": 775,
+        "gdp": 12421.89,
+        "passengers": 4275,
+        "roadKm": 17606,
+        "expresswayKm": 481
+      },
+      {
+        "code": "320700",
+        "name": "连云港",
+        "population": 458.17,
+        "gdp": 4663.13,
+        "passengers": 2871,
+        "roadKm": 12359,
+        "expresswayKm": 354
+      },
+      {
+        "code": "320800",
+        "name": "淮安",
+        "population": 452.35,
+        "gdp": 5413.02,
+        "passengers": 3326,
+        "roadKm": 13753,
+        "expresswayKm": 400
+      },
+      {
+        "code": "320900",
+        "name": "盐城",
+        "population": 667.1,
+        "gdp": 7779.18,
+        "passengers": 5218,
+        "roadKm": 22306,
+        "expresswayKm": 451
+      },
+      {
+        "code": "321000",
+        "name": "扬州",
+        "population": 458.68,
+        "gdp": 7809.64,
+        "passengers": 1994,
+        "roadKm": 9693,
+        "expresswayKm": 308
+      },
+      {
+        "code": "321100",
+        "name": "镇江",
+        "population": 322.8,
+        "gdp": 5540.01,
+        "passengers": 1741,
+        "roadKm": 6986,
+        "expresswayKm": 209
+      },
+      {
+        "code": "321200",
+        "name": "泰州",
+        "population": 447.4,
+        "gdp": 7020.95,
+        "passengers": 3675,
+        "roadKm": 10365,
+        "expresswayKm": 359
+      },
+      {
+        "code": "321300",
+        "name": "宿迁",
+        "population": 498,
+        "gdp": 4801.85,
+        "passengers": 1490,
+        "roadKm": 12762,
+        "expresswayKm": 334
+      }
+    ]
+  },
+  "2025": {
+    "year": 2025,
+    "units": {
+      "population": "万人",
+      "gdp": "亿元",
+      "passengers": "万人次",
+      "roadKm": "公里",
+      "expresswayKm": "公里"
+    },
+    "notes": [
+      "各市 2025 年统计公报的年末常住人口、初步核算地区生产总值与交通指标，部分通过 ChinaCiv 或公报转载核对。",
+      "南通年末常住人口尚未核实。交通只列明示为公路的客运量和里程，公路与水路合并数据未计入。空缺不代表零。",
+      "市级公报中的里程与省级年鉴可能有统计范围差异，应避免直接跨年比较。",
+      "年度数据仅供了解城市规模与交通条件，无法据此还原每日跨市流量。"
+    ],
+    "sources": [
+      {
+        "label": "南京市 2025 年国民经济和社会发展统计公报",
+        "url": "https://tjj.nanjing.gov.cn/bmfw/njsj/202604/t20260403_5818444.html"
+      },
+      {
+        "label": "无锡市 2025 年国民经济和社会发展统计公报",
+        "url": "https://tj.wuxi.gov.cn/doc/2026/05/09/4772420.shtml"
+      },
+      {
+        "label": "徐州市 2025 年国民经济和社会发展统计公报",
+        "url": "https://tj.xz.gov.cn/govxxgk/01405176-5/2026-06-17/f2a59a95-a040-450c-9115-2e2cdb43040e.html"
+      },
+      {
+        "label": "常州市 2025 年国民经济和社会发展统计公报",
+        "url": "https://www.changzhou.gov.cn/gi_news/680177805515409"
+      },
+      {
+        "label": "苏州市 2025 年国民经济和社会发展统计公报",
+        "url": "https://tjj.suzhou.gov.cn/sztjj/tjgb/202604/3dc4b574cabd4e86b36ec5d3280e927c.shtml"
+      },
+      {
+        "label": "南通市 2025 年国民经济和社会发展统计公报",
+        "url": "https://www.nantong.gov.cn/ntsrmzf/tjgb2/content/0e69a1ae-7c29-4c55-b4b6-03251b00b366.html"
+      },
+      {
+        "label": "连云港市 2025 年国民经济和社会发展统计公报",
+        "url": "https://www.lyg.gov.cn/zglygzfmhwz/tjgb/content/f88b71e0-2ae3-420e-b655-380779e6c3cd.html"
+      },
+      {
+        "label": "淮安市 2025 年国民经济和社会发展统计公报",
+        "url": "https://tjj.huaian.gov.cn/tjgb/content/17775648/1778659427789n1us7Pf5.html"
+      },
+      {
+        "label": "盐城市 2025 年国民经济和社会发展统计公报（人口）",
+        "url": "https://www.yancheng.gov.cn/col/col88/index.html"
+      },
+      {
+        "label": "扬州市 2025 年国民经济和社会发展统计公报",
+        "url": "https://www.yangzhou.gov.cn/mlyz/yzgk/gmjj/art/2026/art_b359d68b709949b59dc44c641a627c2e.html"
+      },
+      {
+        "label": "镇江市 2025 年国民经济和社会发展统计公报（转载）",
+        "url": "https://www.zjst.org/Site/TjyDetail?ID=a56c178b-ed09-4f1b-8893-4f37ec5aafdd"
+      },
+      {
+        "label": "泰州市 2025 年国民经济和社会发展统计公报",
+        "url": "https://tjj.taizhou.gov.cn/xxgk/fdzdgknr/tjxx/tjgb/art/2026/art_2be9ac8eac814cd784c0ece81a1ee73b.html"
+      },
+      {
+        "label": "宿迁市 2025 年国民经济和社会发展统计公报（转载）",
+        "url": "https://www.tjnjdata.com/newsview/20260616085625"
+      },
+      {
+        "label": "盐城市人民政府 2025 年全市经济运行情况",
+        "url": "https://www.yancheng.gov.cn/art/2026/2/3/art_13184_4401740.html"
+      },
+      {
+        "label": "盐城市人民政府 2025 年交通、邮电和旅游",
+        "url": "https://www.yancheng.gov.cn/col/col82/index.html"
+      },
+      {
+        "label": "ChinaCiv 收录的南京市统计公报数据",
+        "url": "https://chinaciv.ai/c/320100/"
+      },
+      {
+        "label": "ChinaCiv 收录的徐州市统计公报数据",
+        "url": "https://chinaciv.ai/c/320300/"
+      },
+      {
+        "label": "ChinaCiv 收录的南通市统计公报数据",
+        "url": "https://chinaciv.ai/c/320600/"
+      },
+      {
+        "label": "ChinaCiv 收录的连云港市统计公报数据",
+        "url": "https://chinaciv.ai/c/320700/"
+      },
+      {
+        "label": "ChinaCiv 收录的扬州市统计公报数据",
+        "url": "https://chinaciv.ai/c/321000/"
+      },
+      {
+        "label": "ChinaCiv 收录的泰州市统计公报数据",
+        "url": "https://chinaciv.ai/c/321200/"
+      }
+    ],
+    "cities": [
+      {
+        "code": "320100",
+        "name": "南京",
+        "population": 963.85,
+        "gdp": 19428.78,
+        "passengers": null,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320200",
+        "name": "无锡",
+        "population": 753.74,
+        "gdp": 16773.94,
+        "passengers": null,
+        "roadKm": 7586.14,
+        "expresswayKm": 325.7
+      },
+      {
+        "code": "320300",
+        "name": "徐州",
+        "population": 896.71,
+        "gdp": 9957.22,
+        "passengers": null,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320400",
+        "name": "常州",
+        "population": 541.54,
+        "gdp": 11158.7,
+        "passengers": null,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320500",
+        "name": "苏州",
+        "population": 1304.77,
+        "gdp": 27695.1,
+        "passengers": null,
+        "roadKm": 11125.6,
+        "expresswayKm": 637.8
+      },
+      {
+        "code": "320600",
+        "name": "南通",
+        "population": null,
+        "gdp": 12801.5,
+        "passengers": null,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320700",
+        "name": "连云港",
+        "population": 456.2,
+        "gdp": 4830.94,
+        "passengers": null,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320800",
+        "name": "淮安",
+        "population": 449.34,
+        "gdp": 5630.11,
+        "passengers": null,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "320900",
+        "name": "盐城",
+        "population": 661.1,
+        "gdp": 8045.3,
+        "passengers": null,
+        "roadKm": 26537,
+        "expresswayKm": 507.4
+      },
+      {
+        "code": "321000",
+        "name": "扬州",
+        "population": 456.49,
+        "gdp": 8056.75,
+        "passengers": null,
+        "roadKm": null,
+        "expresswayKm": null
+      },
+      {
+        "code": "321100",
+        "name": "镇江",
+        "population": 322.33,
+        "gdp": 5736.78,
+        "passengers": 1862.32,
+        "roadKm": 6999.12,
+        "expresswayKm": 209.02
+      },
+      {
+        "code": "321200",
+        "name": "泰州",
+        "population": 445.1,
+        "gdp": 7255.27,
+        "passengers": null,
+        "roadKm": 10513.91,
+        "expresswayKm": 381.5
+      },
+      {
+        "code": "321300",
+        "name": "宿迁",
+        "population": 495.73,
+        "gdp": 5026.6,
+        "passengers": 1291.74,
+        "roadKm": null,
+        "expresswayKm": null
+      }
+    ]
+  }
+}
