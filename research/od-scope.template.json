@@ -1,0 +1,14 @@
+{
+  "source": "",
+  "method": "",
+  "independence_basis": "",
+  "unit": "person_trips",
+  "modes": "all",
+  "space": "prefecture_to_prefecture",
+  "direction": "origin_to_destination",
+  "time": "Asia/Shanghai civil day",
+  "independent_of_dimnet_and_baidu": false,
+  "comparable_trip_definition_verified": false,
+  "all_travellers_including_private_cars": false,
+  "aggregate_only": false
+}

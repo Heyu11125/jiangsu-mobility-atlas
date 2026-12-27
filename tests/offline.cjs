@@ -11,7 +11,7 @@ const index=read('index.html').toString();
 const list=[...index.matchAll(/<script src="\.\/([a-z]+\.js)" defer><\/script>/g)].map(m=>m[1]);
 const inline=[...html.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,list.length+1);
-assert.equal(list.length,8);
+assert.equal(list.length,9);
 assert(!/<(?:script|img)\b[^>]*\ssrc=|<link rel="stylesheet"/i.test(html.slice(0,html.indexOf('<script>'))));
 assert(html.includes('<style>\n'+read('atlas.css').toString()+'\n</style>'));
 assert(html.includes('data:image/svg+xml;base64,'+read('mark.svg').toString('base64')));

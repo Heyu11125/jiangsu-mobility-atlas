@@ -265,7 +265,7 @@ function aboutView() {
   }).join('');
   viewContent(titleBlock(t('数据与方法','Data & methods'),
     t('江苏人口流动图谱 · 2020–2025 · 历史出行研究','Jiangsu Mobility Atlas · 2020–2025 · Retrospective travel study'),
-    `<a class="secondary" href="${GITHUB}" target="_blank" rel="noopener noreferrer">${icon('github')} ${t('代码与复现','Code & replication')}</a>`)+`
+    `<button id="showlocal" class="secondary">${icon('line')} ${t('本地客流核验','Local rail check')}</button><a class="secondary" href="${GITHUB}" target="_blank" rel="noopener noreferrer">${icon('github')} ${t('代码与复现','Code & replication')}</a>`)+`
     ${scaleNotes()}
     <div class="aboutgrid">
     <article class="sheet prose">
@@ -302,5 +302,6 @@ function aboutView() {
       <button id="showtest" class="secondary">${t('查看回测明细','Explore backtest')}</button>
     </section>`);
   wireQuality();
+  $('showlocal').onclick=()=>navigate('local');
   $('showtest').onclick=()=>navigate('forecast');
 }

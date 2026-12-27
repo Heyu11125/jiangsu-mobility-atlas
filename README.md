@@ -1,6 +1,6 @@
 # 江苏人口流动图谱 · Jiangsu Mobility Atlas
 
-[在线探索](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)　·　[English](README.en.md)　·　[作品单页 PDF](docs/portfolio.pdf)　·　[数据完整性核查](docs/COVERAGE.md)　·　[方法与复现](docs/METHODS.md)　·　[引用和来源](docs/SOURCES.md)
+[在线探索](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)　·　[English](README.en.md)　·　[作品单页 PDF](docs/portfolio.pdf)　·　[本地客流核验](docs/REGIONAL.md)　·　[数据完整性核查](docs/COVERAGE.md)　·　[方法与复现](docs/METHODS.md)　·　[引用和来源](docs/SOURCES.md)
 
 [![2025 年 10 月 1 日，南京流向江苏省内其他 12 市的估算人次与全年趋势](web/cover.png)](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)
 
@@ -25,6 +25,22 @@
 - 上游使用**逐日全国换算系数**。原作者的 55 条外部验证没有覆盖江苏。该项目没有为江苏另加未经验证的系数。打开地图的「查覆盖」可查看当日情况，也可[下载逐日核查表](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about)。
 
 [两页核查摘要 PDF](docs/coverage.pdf)解释了数据缺口与校准。另用[每天的占比和排名](docs/COVERAGE.md#换算系数会改变首页结论吗)复核了三个案例。即使每天改变全国共同倍率，苏盐主方向翻转和无锡与苏州三月居首的判断仍然成立。
+
+## 铁路客流能核验图谱吗？
+
+[打开本地核验](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=local&series=suzhou&sample=all)　·　[两页研究简报](docs/regional.pdf)　·　[逐条数据](docs/rail-check.csv)　·　[计算与来源](docs/REGIONAL.md)
+
+2025 年国庆中秋，苏州铁路发送占到发量 **50.98%**，图谱中出发占双向估算的 **49.73%**。两者仅差 1.25 个百分点，主方向却相反。接近平衡时，报告占比比只写流入或流出更有用。
+
+项目用 14 条地方铁路通报做了一次外部对照。用 2023–2024 年假期拟合比例，再把 2025 年同期的图谱出行量换算成铁路客流，与实际通报比较。
+
+| 2025 年检验 | 假期数 | 图谱换算误差 | 训练期日均法 | 上年同节日均法 |
+| --- | ---: | ---: | ---: | ---: |
+| 苏州到发 | 3 | 12.67% | 22.25% | 春节缺少可比值 |
+| 苏州到发，有上年对照 | 2 | 3.18% | 10.47% | 4.76% |
+| [全省发送](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=local&series=jiangsu&sample=matched) | 2 | 17.36% | 22.77% | 9.37% |
+
+表中为 WAPE，越低越好。全省的清明、五一都以上年同节法更准。铁路统计与跨市全方式出行有口径差异，这些误差不能代表地图真实精度，也无法推算全省漏报比例。[同口径核验工具](docs/LOCAL-OD.md)可用于将来取得的独立逐日客流。
 
 ## 次日回测
 
@@ -51,6 +67,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```sh
 node tests/atlas.cjs
 node research/verify-cases.cjs
+node research/regional.cjs
+node tests/regional.cjs
 node tools/offline.cjs atlas-offline.html https://jiangsu-flow-atlas.russetshore512.chatgpt.site/
 node tests/offline.cjs atlas-offline.html
 ```

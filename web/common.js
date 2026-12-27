@@ -9,7 +9,7 @@ const years=['2025','2024','2023','2022','2021','2020'];
 const palette=['#4ce2d2','#ffb46d','#a59cff','#64b8ff','#ff8d96'];
 const defaults={view:'map',lang:'zh',theme:'dark',city:0,dir:'out',scope:'province',day:'20251001',
   selected:-1,speed:1,a:4,b:8,from:'20250125',to:'20250203',year:'2024',metric:'population',
-  forecastCity:-1,month:'all',group:'all',method:'holiday'};
+  forecastCity:-1,month:'all',group:'all',method:'holiday',series:'suzhou',sample:'all'};
 const S={...defaults};
 const db={};
 let chartJobs=[],exportRows=null,mapTimer=null,paintId=0;
@@ -119,7 +119,7 @@ function readHash(){
   const params=new URLSearchParams(location.hash.slice(1));
   const state={...defaults};
   const allowed={
-    view:['map','pair','cities','forecast','about'],lang:['zh','en'],theme:['dark','light'],
+    view:['map','pair','cities','forecast','local','about'],series:['suzhou','jiangsu'],sample:['all','matched'],lang:['zh','en'],theme:['dark','light'],
     dir:['out','in'],scope:['province','outside','all'], year:years,
     metric:['population','gdp','passengers','roadKm','expresswayKm'],method:M.methods,
     month:['all',...Array.from({length:12},(_,i)=>pad(i+1))],
@@ -139,7 +139,7 @@ function readHash(){
 function hashFor(){
   const keys={
     map:['city','dir','scope','day','selected'],pair:['a','b','from','to'],
-    cities:['city','year','metric'],forecast:['forecastCity','month','group','method'],about:[]
+    cities:['city','year','metric'],forecast:['forecastCity','month','group','method'],local:['series','sample'],about:[]
   };
   const p=new URLSearchParams({view:S.view});
   for(const k of ['lang','theme',...keys[S.view]]) {

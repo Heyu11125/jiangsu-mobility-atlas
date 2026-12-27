@@ -20,6 +20,14 @@ The project filters the 102,212,973-row DIMNet-CPC v3 release to 10,081,559 inte
 
 All 156 directed links within Jiangsu are present on 2,029 of 2,192 calendar days. Fourteen days are partial and 149 are absent. [Inspect a partial date](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en&day=20250522) or [download daily coverage](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about&lang=en). The authors’ 55 external validation records include no Jiangsu examples. No additional provincial multiplier has been assumed. The [daily share and ranking checks](docs/COVERAGE.md#english-summary) also show which conclusions survive a change in the national scale.
 
+## How does the atlas compare with local rail reports?
+
+[Open the comparison](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=local&lang=en&series=suzhou&sample=all) · [Methods](docs/REGIONAL.md#english) · [14 observations and sources](docs/rail-check.csv) · [Future all-mode checks](docs/LOCAL-OD.md#english)
+
+For the combined 2025 National Day and Mid-Autumn holiday, outbound trips made up 50.98% of reported Suzhou rail traffic and 49.73% of the atlas's two-way estimate. A 1.25-point difference changes which direction is larger.
+
+We estimated rail totals from contemporaneous atlas values using separate ratios fitted on 2023–24 holidays. On three 2025 holidays, Suzhou arrivals plus departures had 12.67% WAPE, versus 22.25% for the training mean adjusted for holiday length. For [Jiangsu departures](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=local&lang=en&series=jiangsu&sample=matched), scaling produced 17.36% error on two holidays, compared with 9.37% using the same holidays last year. Rail counts cannot determine the share of all trips missing from the atlas. The map applies no new multiplier.
+
 ## Next-day backtest
 
 [Compare five methods](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=forecast&lang=en) on departures to the other twelve cities. Each fit uses 2023 for training and 2024 for penalty selection. A fixed refit on both years predicts 300 eligible dates in 2025, giving 3,900 city-days. WAPE is the sum of absolute city-day errors divided by the sum of reference estimates.
@@ -43,6 +51,8 @@ Open [the local app](http://127.0.0.1:8000/#view=map&lang=en). The static client
 ```sh
 node tests/atlas.cjs
 node research/verify-cases.cjs
+node research/regional.cjs
+node tests/regional.cjs
 node tools/offline.cjs atlas-offline.html https://jiangsu-flow-atlas.russetshore512.chatgpt.site/
 node tests/offline.cjs atlas-offline.html
 ```

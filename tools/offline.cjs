@@ -26,7 +26,7 @@ html=html.replace(/<script src="\.\/[a-z]+\.js" defer><\/script>\s*/g,'')
   .replace('./mark.svg','data:image/svg+xml;base64,'+get('mark.svg').toString('base64'))
   .replace(/<link rel="stylesheet" href="\.\/atlas\.css">/,()=>'<style>\n'+text('atlas.css')+'\n</style>')
   .replace('</body>',()=>all+'\n</body>');
-if(Object.keys(assets).length!==34||scripts.length!==8||html.includes('src="./'))throw Error('Review the list of assets');
+if(Object.keys(assets).length!==35||scripts.length!==9||html.includes('src="./'))throw Error('Review the list of assets');
 fs.mkdirSync(path.dirname(target),{recursive:true});
 fs.writeFileSync(target,html);
 console.log(Object.keys(assets).length,'data assets,',scripts.length,'scripts,',Buffer.byteLength(html),'bytes');

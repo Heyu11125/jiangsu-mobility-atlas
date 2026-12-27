@@ -11,8 +11,10 @@ function header(){
     ['pair',t('双城分析','City pairs')],
     ['cities',t('城市对照','Cities')],
     ['forecast',t('预测回测','Backtest')],
+    ['local',t('本地核验','Rail check')],
     ['about',t('数据与方法','Methods')]
   ];
+  const shortNav=t(['地图','双城','城市','回测','核验','方法'],['Map','Pairs','Cities','Test','Rail','About']);
   document.title=branding()+' · '+nav.find(x=>x[0]===S.view)[1];
   $('skip').textContent=t('跳至内容','Skip to content');
   $('top').innerHTML=`<button id="brand" title="${t('返回图谱首页','Atlas home')}">
@@ -23,7 +25,7 @@ function header(){
       </svg>
       <span><b>${branding()}</b><small>${t('Jiangsu Mobility Atlas','江苏人口流动图谱')}</small></span>
     </button>
-    <nav aria-label="${t('主要视图','Main views')}">${nav.map(([view,label])=>`<button data-view="${view}" ${S.view===view?'aria-current="page"':''}>${label}</button>`).join('')}</nav>
+    <nav aria-label="${t('主要视图','Main views')}">${nav.map(([view,label],i)=>`<button data-view="${view}" aria-label="${label}" ${S.view===view?'aria-current="page"':''}><span class="nav-wide">${label}</span><span class="nav-small">${shortNav[i]}</span></button>`).join('')}</nav>
     <div id="tools">
       <a id="code" class="quiet" href="${GITHUB}" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">${icon('github',21)}</a>
       <button id="lang" class="quiet" lang="${t('en','zh-CN')}" aria-label="${t('Switch to English','切换为中文')}">${t('EN','中文')}</button>
@@ -57,14 +59,15 @@ function render(){
   if(S.view==='pair')pairView();
   if(S.view==='cities')citiesView();
   if(S.view==='forecast')forecastView();
+  if(S.view==='local')regionalView();
   if(S.view==='about')aboutView();
 }
 async function init() {
   readHash();skin();
-  const [flows,geo,names,context,baseline,extension,audit,omitted]=await Promise.all(
-    ['flows','region','names','context','hindcast','calendar','audit','omitted'].map(n=>asset(n+'.json')));
-  Object.assign(db,{data:M.ingest(flows),geo,names,context,baseline,extension,audit,omitted});
-  if(omitted.length!==2043||audit.counts.internal.rows!==318431||db.data.full.length!==2029||db.data.dates.length!==2043||db.names.length!==353||
+  const [flows,geo,names,context,baseline,extension,audit,omitted,regional]=await Promise.all(
+    ['flows','region','names','context','hindcast','calendar','audit','omitted','regional'].map(n=>asset(n+'.json')));
+  Object.assign(db,{data:M.ingest(flows),geo,names,context,baseline,extension,audit,omitted,regional});
+  if(regional.windows!==15||regional.suzhou.rows.length!==8||regional.jiangsu.rows.length!==6||omitted.length!==2043||audit.counts.internal.rows!==318431||db.data.full.length!==2029||db.data.dates.length!==2043||db.names.length!==353||
     db.baseline.dates.length!==300||db.extension.holiday.length!==300)throw Error('Archive incomplete');
   $('skip').onclick=e=>{e.preventDefault();$('content').focus();};
   $('dismiss').onclick=()=>$('modal').close();

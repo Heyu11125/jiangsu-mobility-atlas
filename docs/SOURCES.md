@@ -20,6 +20,8 @@ Zhibang Xu, Hua Zheng, Gang Xu & Jinfeng Ma (2026). [Daily Intercity Mobility Ne
 - 区域示意图取自 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 公有领域矢量数据。使用 1:10m 行政区、河湖与道路图层，经本项目裁剪、简化与坐标转换。图谱表示城市间联系方向，不描述真实旅行路线，不宜用于测量或导航。
 - 全国规模检查引用[交通运输部 2025 年交通运输行业发展统计公报](https://xxgk.mot.gov.cn/jigou/zhghs/202606/t20260618_4207752.html)，江苏口径例子引用[江苏省交通运输厅春运总结](https://jtyst.jiangsu.gov.cn/art/2025/2/24/art_41904_11499189.html)。
 
+- [江苏本地铁路核验](REGIONAL.md)单独记录苏州市及全省公开通报的数字、报道日期、来源网址、筛选理由与假期范围。每条数据见[原始录入表](../research/regional-sources.json)和[复算 CSV](rail-check.csv)。各来源保留自身权利，DIMNet-CPC 的许可不扩展至这些资料。
+
 ## 引用建议
 
 使用图谱或导出数据时，请同时注明图谱版本或提交号、访问日期、选取的日期与范围，以及原始数据的作者和 DOI。数据源许可与项目代码分开。当前仓库没有为项目自有代码另行指定开源许可证。

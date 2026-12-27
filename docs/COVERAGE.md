@@ -137,6 +137,10 @@
 
 运行 [data_audit.py](../research/data_audit.py) 可以重算名录筛选、日期覆盖、外部误差、全国比值、极端值和敏感性检查。
 
+## 江苏本地对照
+
+[假期铁路客流核验](REGIONAL.md)另行整理了苏州及全省共 14 条通报。它们检验铁路量级。铁路无法覆盖全部方式，不能填补本文缺口或代替上游的 55 条对照。
+
 ## English summary
 
 Of 2,192 calendar days, 2,029 have estimates for all 156 directed links within Jiangsu, 14 are partial and 149 are absent. The atlas retains 10,081,559 intercity records inside the published 366-unit lookup. It separates 113,269 records beyond that lookup and excludes eight self-links. All 2,043 daily Excel workbooks were compared with the Parquet release, including duplicate multiplicities. All 100,986,500 workbook rows matched. Of these, 2,525 involve Huyanghe outside the lookup, with no Jiangsu endpoint. The 1,226,473 Parquet-only rows all involve unlisted units. Another reader checked a 23-day sample. The map’s daily query function matched every expected value and missing position across 56,992 queries. On ten partial dates, all twelve missing links were in one city’s inbound or outbound direction. [Review the 277 missing links on partial dates](missing-directions.csv) and [21 flagged cross-province values](review-flags.csv).

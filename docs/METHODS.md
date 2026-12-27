@@ -12,6 +12,9 @@
 node tests/atlas.cjs
 node research/verify-cases.cjs
 node research/review-tables.cjs --check
+node research/regional.cjs
+node tests/regional.cjs
+python tests/local_od.py
 python -m pip install -r research/requirements.txt
 python research/hindcast.py web/data/flows.json web/data/hindcast.json
 python research/validate_hindcast.py web/data/flows.json web/data/hindcast.json
@@ -31,6 +34,9 @@ python research/validate_hindcast.py web/data/flows.json web/data/hindcast.json
 python research/holiday_model.py
 python research/data_audit.py ../atlas-sources --download
 python research/check_display.py ../atlas-sources
+node research/regional.cjs
+node tests/regional.cjs
+python research/check_regional.py ../atlas-sources
 python research/calibration.py ../atlas-sources
 node research/verify-cases.cjs
 node research/review-tables.cjs --check
@@ -127,7 +133,11 @@ WAPE = 所有城市日绝对误差之和 ÷ 所有城市日参考估计之和。
 
 **局限。** 假设前一天的参考估计已知，未模拟实际发布延迟。DIMNet-CPC 来源使用事后校准，模型回测与现实客流测量的误差属于两个不同问题。下一次独立评价需要提前固定规则、保留全新的时间段，并获取同口径外部客流参照。
 
-## 5. Running the checks in English
+## 5. 本地铁路客流核验
+
+[研究设计、结果与敏感性](REGIONAL.md)记录了 15 个假期窗口与 14 条本地通报，按地区独立换算，2025 年留出检验。上述 `check_regional.py` 以原始长表复核网页中的聚合结果。地图与次日回测不使用铁路系数。
+
+## 6. Running the checks in English
 
 Run the shell blocks above from the project root. The first block checks the bundled data without downloading third-party inputs. The second block rebuilds Jiangsu flows and diagnostics from pinned Figshare v3 files. Use `check_display.py` to check the bundled files against the original Parquet through the daily query function. Run `python research/calibration.py ../atlas-sources` to reconstruct all 55 validation estimates and test a uniform 1.31 multiplier. For a complete daily XLSX comparison, `python research/full_check.py ../atlas-sources --download` retrieves another 1.83 GB in six archives. The alternative `crosscheck.py` requests only the central directories and 23 dates and uses a separate openpyxl parser. City statistics are curated separately with sources in `context.json`.
 
