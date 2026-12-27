@@ -9,7 +9,7 @@ Zhibang Xu, Hua Zheng, Gang Xu & Jinfeng Ma (2026). [Daily Intercity Mobility Ne
 - [论文 · Daily intercity human mobility estimates across Chinese cities from 2020 to 2025](https://doi.org/10.1038/s41597-026-08296-8)
 - [原作者的数据说明、局限和授权范围](https://ndownloader.figshare.com/files/68107294) · [作者的校准代码](https://github.com/xzbang-oliver/DIMNet-CPC) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [合并长表](https://ndownloader.figshare.com/files/67241432) · [地区对照表](https://ndownloader.figshare.com/files/67241324) · [校准与验证表](https://ndownloader.figshare.com/files/68107297)
-- 固定文件和 SHA-256 见 [extract.py](../research/extract.py) 与 [data_audit.py](../research/data_audit.py)。年度 ZIP 编号、目录及抽查日期见 [crosscheck.py](../research/crosscheck.py)。
+- 固定文件和 SHA-256 见 [extract.py](../research/extract.py) 与 [data_audit.py](../research/data_audit.py)。年度 ZIP 的文件编号、长度及抽查日期见 [crosscheck.py](../research/crosscheck.py)，六个整包的 MD5、SHA-256 及逐日逐行核对逻辑见 [full_check.py](../research/full_check.py)。
 
 本项目对作者的模型输出进行地域筛选、排序、编码、汇总、异常标注和派生分析。保留日期、方向及缺失状态，未补零或再乘系数。上述原创模型输出按作者说明适用 CC BY 4.0。平台原始记录、校准参考数据、行政来源等第三方材料不在该许可范围内。本仓库未收录原始平台指数、个体轨迹或作者的校准工作簿。
 

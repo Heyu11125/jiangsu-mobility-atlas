@@ -1,6 +1,6 @@
 # 江苏人口流动图谱 · Jiangsu Mobility Atlas
 
-[在线探索](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)　·　[English](README.en.md)　·　[数据完整性核查](docs/COVERAGE.md)　·　[方法与复现](docs/METHODS.md)　·　[引用和来源](docs/SOURCES.md)
+[在线探索](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)　·　[English](README.en.md)　·　[作品单页 PDF](docs/portfolio.pdf)　·　[数据完整性核查](docs/COVERAGE.md)　·　[方法与复现](docs/METHODS.md)　·　[引用和来源](docs/SOURCES.md)
 
 [![2025 年 10 月 1 日，南京流向江苏省内其他 12 市的估算人次与全年趋势](web/cover.png)](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)
 
@@ -21,8 +21,10 @@
 ## 这些数据有多完整？
 
 - 2,192 个自然日中，**2,029 天**有省内全部 156 个方向的估计，14 天部分缺失，149 天整日缺失。[2025 年 5 月 22 日](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&city=0&dir=out&scope=province&day=20250522)只有 28 个方向。未披露的线路保留为未知。
-- 从 102,212,973 行源文件筛出 10,081,559 条名录内涉苏跨城记录，包含 318,431 条省内记录与 9,763,128 条跨省记录。六个年包的文件日期全部核过，另抽查 23 天的日表内容。
+- 从 102,212,973 行源文件筛出 10,081,559 条名录内涉苏跨城记录，包含 318,431 条省内记录与 9,763,128 条跨省记录。六个年度压缩包的 **2,043 张日表**已逐行核对，名录内数值全部一致。另有 113,269 条涉苏名录外记录单列，8 条同城记录排除。
 - 上游使用**逐日全国换算系数**。原作者的 55 条外部验证没有覆盖江苏。该项目没有为江苏另加未经验证的系数。打开地图的「查覆盖」可查看当日情况，也可[下载逐日核查表](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about)。
+
+[两页核查摘要 PDF](docs/coverage.pdf)解释了数据缺口与校准。另用[每天的占比和排名](docs/COVERAGE.md#换算系数会改变首页结论吗)复核了三个案例。即使每天改变全国共同倍率，苏盐主方向翻转和无锡与苏州三月居首的判断仍然成立。
 
 ## 次日回测
 
@@ -44,12 +46,13 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web
 
 在现代浏览器打开 [本地页面](http://127.0.0.1:8000/)。静态站点无需密钥、数据库或前端构建。跨省数据按需解压，需要浏览器支持 `DecompressionStream`。
 
-使用 Node.js 18 或更新版本检查已提交的数据、重算三个案例并生成可直接双击打开的单文件离线版。
+使用 Node.js 18.17 或更新版本检查已提交的数据、重算三个案例并生成可直接双击打开的单文件离线版。
 
 ```sh
 node tests/atlas.cjs
 node research/verify-cases.cjs
 node tools/offline.cjs atlas-offline.html https://jiangsu-flow-atlas.russetshore512.chatgpt.site/
+node tests/offline.cjs atlas-offline.html
 ```
 
 | 目录 | 内容 |

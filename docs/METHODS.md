@@ -4,13 +4,14 @@
 
 ## 1. 从原始发布物重建
 
-已提交的 `web` 目录可直接运行。以下步骤适用于希望检查数据处理、重建图谱或重复实验的人。在仓库根目录运行，建议使用 Python 3.12 虚拟环境和 Node.js 18 或更新版本。脚本使用断言检查数据，请不要开启 Python 的 `-O` 选项。
+已提交的 `web` 目录可直接运行。以下步骤适用于希望检查数据处理、重建图谱或重复实验的人。在仓库根目录运行，建议使用 Python 3.12 虚拟环境和 Node.js 18.17 或更新版本。脚本使用断言检查数据，请不要开启 Python 的 `-O` 选项。
 
 ### 不下载原始长表
 
 ```sh
 node tests/atlas.cjs
 node research/verify-cases.cjs
+node research/review-tables.cjs --check
 python -m pip install -r research/requirements.txt
 python research/hindcast.py web/data/flows.json web/data/hindcast.json
 python research/validate_hindcast.py web/data/flows.json web/data/hindcast.json
@@ -18,7 +19,7 @@ python research/holiday_model.py
 node tests/atlas.cjs
 ```
 
-已有 NumPy 时整个流程可以断网完成。`validate_hindcast.py` 会逐日检查测试资格、结果和指标，同时用增广最小二乘独立复算岭回归。两套模型都用时间扰动测试检查目标日及其后的数值变化不会改变当日预测。该测试只约束项目内的特征生成与预测过程，上游数据经过事后全国校准。
+已有 NumPy 时整个流程可以断网完成。`node research/review-tables.cjs --check` 核对 277 条部分缺失方向和 21 条跨省待复核值。去掉 `--check` 会重新生成 `docs` 下的两张 CSV 表。`validate_hindcast.py` 会逐日检查测试资格、结果和指标，同时用增广最小二乘独立复算岭回归。两套模型都用时间扰动测试检查目标日及其后的数值变化不会改变当日预测。该测试只约束项目内的特征生成与预测过程，上游数据经过事后全国校准。
 
 ### 重建来源数据并检查缺失
 
@@ -29,17 +30,46 @@ python research/hindcast.py web/data/flows.json web/data/hindcast.json
 python research/validate_hindcast.py web/data/flows.json web/data/hindcast.json
 python research/holiday_model.py
 python research/data_audit.py ../atlas-sources --download
+python research/check_display.py ../atlas-sources
+python research/calibration.py ../atlas-sources
 node research/verify-cases.cjs
+node research/review-tables.cjs --check
 node tests/atlas.cjs
 ```
 
 首次从 Figshare 下载约 432 MB 的 Parquet 文件和两个小型工作簿，下载项均按 SHA-256 校验。`--download` 只获取本地没有的文件。也可手动下载 v3 的同名文件放到 `../atlas-sources` 后去掉该参数。重建会覆盖仓库内对应的派生文件。若要保留修改，请先在独立副本中运行。不同操作系统或 zlib 版本的压缩字节可能不同，解码值应一致。
 
-可选交叉检查需要 `curl` 和能访问 Figshare 的网络。脚本按 HTTP Range 读取六个年包的 ZIP 目录和 23 张日表，检查样本的 CRC，缓存到来源目录下的 `spot`。它不会验证六个年包全部内容的哈希。
+### 只核对公开版，不重新生成数据
+
+先将 [v3 合并长表和地区名录](SOURCES.md)放入 `../atlas-sources`。以下命令不会改写图谱。`check_display.py` 直接查询原始出发地、目的地和数值，另用 Node.js 调用网页的解码与每日查询函数。它逐一比较含空值在内的 20,859,072 个位置，并验证同日排名、合计和份额。这个检查覆盖数据处理逻辑，不涉及浏览器绘图。
+
+```sh
+python research/check_display.py ../atlas-sources
+```
+
+取得[校准工作簿](SOURCES.md)后，还可单独运行下面的命令。程序依据工作簿的地区、日期和聚合说明，从长表逐项复建 55 个对照估算值，检查 110 个日总量和 9 个月总量的比例，再比较原尺度、假设整体乘 1.31 和名录内跨城口径。不会改动图谱或写出第三方观测表。
+
+```sh
+python research/calibration.py ../atlas-sources
+```
+
+### 逐行比较两个数据格式
+
+全量核对需额外下载 6 个年度 ZIP，共 1,831,179,197 字节。脚本先核对各文件的字节数、Figshare MD5 和本项目记录的 SHA-256。再按日期逐张打开工作表，把出发地、目的地和整数人次作为三元组，保留重复次数后排序比较。为节省内存，按年读取长表，分批解压日表。读取器仅支持这个版本的 Excel 结构，遇到其他行格式会停止。
+
+```sh
+python research/full_check.py ../atlas-sources --download
+```
+
+也可手工将 v3 的 `DIMNet-CPC_daily_excel_YYYYv1.0.zip` 放到 `../atlas-sources/years`，移除 `--download`，按需添加 `--years 2024 2025` 或 `--workers 2`。结果见[两种文件是否一致](COVERAGE.md#两种文件是否一致)。
+
+另有轻量抽查供小流量网络使用。需要 `curl` 和能访问 Figshare 的网络。脚本按 HTTP Range 读取六个年包的 ZIP 目录和 23 张日表，检查样本的 CRC，再用 openpyxl 独立读取。缓存位于来源目录的 `spot` 下。抽查本身不校验六个压缩包的完整内容。
 
 ```sh
 python research/crosscheck.py ../atlas-sources
 ```
+
+### 底图与封面
 
 可选地图重建使用单独下载的四个 Natural Earth 1:10m 矢量包。脚本固定校验值，不会静默切换到新版底图。城市坐标和省界经过近似、简化与裁剪，地图只用于表示联系方向。
 
@@ -66,7 +96,7 @@ python tools/basemap.py ../atlas-sources/geography --download
 - **南京与扬州。** 2025 年 3 月的 10 个周末日与 21 个周一至周五分别求双向日均，前者高 43.13%。按周末与周中日均之差排序，这一对的绝对增量最大。
 - **无锡与苏州。** 2025 年 3 月双向合计 16,947,056 人次，居全省 78 对城市首位。同期省内合计 161,515,067 人次。
 
-这些是事后挑选的描述性案例。不能从交通联系直接识别返乡、长期迁移、旅游动机或政策效应。
+这些是事后挑选的描述性案例。不能从交通联系直接识别返乡、长期迁移、旅游动机或政策效应。另见[全国换算系数对三个案例的影响](COVERAGE.md#换算系数会改变首页结论吗)。运行 `node research/verify-cases.cjs`，在 `scaleSensitivity` 字段查看逐日占比的范围、平均值和每日第一名检查。
 
 ## 4. 次日预测回测
 
@@ -99,6 +129,6 @@ WAPE = 所有城市日绝对误差之和 ÷ 所有城市日参考估计之和。
 
 ## 5. Running the checks in English
 
-Run the shell blocks above from the project root. The first block checks the bundled data without downloading third-party inputs. The second block rebuilds Jiangsu flows and diagnostics from pinned Figshare v3 files. The optional ZIP comparison requests only the central directories and selected dates. City statistics are curated separately with sources in `context.json`.
+Run the shell blocks above from the project root. The first block checks the bundled data without downloading third-party inputs. The second block rebuilds Jiangsu flows and diagnostics from pinned Figshare v3 files. Use `check_display.py` to check the bundled files against the original Parquet through the daily query function. Run `python research/calibration.py ../atlas-sources` to reconstruct all 55 validation estimates and test a uniform 1.31 multiplier. For a complete daily XLSX comparison, `python research/full_check.py ../atlas-sources --download` retrieves another 1.83 GB in six archives. The alternative `crosscheck.py` requests only the central directories and 23 dates and uses a separate openpyxl parser. City statistics are curated separately with sources in `context.json`.
 
 A target is a city's daily departures to the other twelve Jiangsu cities. All methods share the same complete target and lag mask. The observational unit for absolute errors is one city on one date. The 2025 backtest fixes both fitted models after 2024 and assumes prior-day estimates are available. The calendar extension was designed after inspecting the baseline test. It is exploratory. The upstream series was retrospectively calibrated, so this exercise does not demonstrate live forecasting performance.

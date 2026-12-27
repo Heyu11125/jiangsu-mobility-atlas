@@ -1,4 +1,4 @@
-// Recalculate three cases from row-major, unrounded DIMNet-CPC flows.
+// Recalculate three cases from the published integer DIMNet-CPC estimates.
 // Run with Node.js 18+ and optionally supply a path to flows.json.
 // Source: Xu et al. (2026), https://doi.org/10.6084/m9.figshare.33154163.v3
 // Unit: estimated person-trips. The same person can contribute multiple trips.
@@ -57,7 +57,31 @@ const annual = Object.keys(data).filter(d=>d.startsWith('2025')&&whole(d));
 assert.equal(annual.length,356);
 const leading=leadingPair(march);
 assert.equal(leading.name,'无锡↔苏州');
+// A positive common multiplier per date cancels within that date.
+// Use daily shares, then give each day equal weight. This cannot correct
+// direction-specific error, population selection or missing links.
+function summary(values) {
+  assert(values.length && values.every(Number.isFinite));
+  return {min:Math.min(...values),mean:sum(values,x=>x)/values.length,max:Math.max(...values)};
+}
+const dailyDirection=ds=>summary(dailyRows(ds,[4,8]).map(r=>r.forwardShare));
+const dailyProvinceShare=ds=>summary(ds.map(d=>stats([d],[0,9]).both/sum(data[d],x=>x??0)));
+const before=dailyDirection(first), after=dailyDirection(second);
+assert(before.min>0.5 && after.max<0.5);
+const weekend=dailyProvinceShare(wk), weekdays=dailyProvinceShare(other);
+const leads=march.map(d=>{
+  const row=leadingPair([d]);
+  assert.equal(row.name,leading.name);
+  return row.both-row.second.both;
+});
+assert(Math.min(...leads)>0);
+const scaleSensitivity={
+  suzhouToYancheng:{before,after},
+  nanjingYangzhouDailyProvinceShare:{weekend,weekdays,relative:weekend.mean/weekdays.mean-1},
+  wuxiSuzhou:{daysStrictlyFirst:leads.length,smallestDailyLead:Math.min(...leads)}
+};
 console.log(JSON.stringify({
+  scaleSensitivity,
   pairedDates: {first,second,...turns[0],daily:dailyRows([...first,...second],[4,8])},
   marchWeekends: {...lifts[0],peak:dailyRows(march,[0,9]).sort((a,b)=>b.both-a.both)[0]},
   marchTopPair: {...leading,peak:dailyRows(march,[1,4]).sort((a,b)=>b.both-a.both)[0]},

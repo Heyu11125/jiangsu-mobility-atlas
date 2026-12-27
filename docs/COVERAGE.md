@@ -1,6 +1,6 @@
 # 数据完整性与校准核查
 
-[打开图谱中的覆盖表](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about) · [English summary](#english-summary) · [复现步骤](METHODS.md) · [机器可读结果](../web/data/audit.json)
+[打开图谱中的覆盖表](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about) · [两页摘要 PDF](coverage.pdf) · [English summary](#english-summary) · [复现步骤](METHODS.md) · [机器可读结果](../web/data/audit.json)
 
 **图谱可以说明某一天已收录的城际出行方向和估算规模。它无法给出全部出行或独立旅客人数。** 以下核查把文件提取、日期覆盖、平台选择和模型校准分开。所有计数锁定 [DIMNet-CPC v3](https://doi.org/10.6084/m9.figshare.33154163.v3)。
 
@@ -19,11 +19,27 @@
 
 ### 两种文件是否一致
 
-[检查脚本](../research/crosscheck.py)逐年读取六个日表压缩包的文件目录，与合并长表的 2,043 个唯一日期完全一致。对 23 张日表按出发地、目的地、估算人次做多重集合比较，含 全部 14 个省内方向不齐的日期、极端值和展示样例。结果如下。
+**所有名录内记录一致。** [全量核查](../research/full_check.py)校验六个原始 ZIP 的字节数、MD5 和 SHA-256，再按日期核对全部 2,043 张工作表。比较的键为出发地、目的地和估算人次，重复次数也必须一致。两种格式的日期集合相同。
 
-- 共匹配 1,087,864 行。日表没有独有行。
-- 长表额外出现 14,316 行，全部含名录外端点。样本中的名录内行与数值一致。
-- 这是同一数据源的两种格式互查。只比对了 23 张表的内容，其余日表仅核对文件日期。真实世界漏报不在这项检查的可识别范围内。
+| 年份 | 日表数 | 全国长表行数 | 全国日表行数 | 仅在长表 | 日表中名录外 | 图谱保留涉苏行 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2020 | 221 | 10,801,799 | 10,690,055 | 111,744 | 0 | 1,082,036 |
+| 2021 | 361 | 17,917,091 | 17,802,070 | 115,021 | 0 | 1,805,575 |
+| 2022 | 365 | 17,774,602 | 17,658,177 | 116,425 | 0 | 1,759,964 |
+| 2023 | 365 | 18,576,484 | 18,301,580 | 274,904 | 1,731 | 1,826,562 |
+| 2024 | 366 | 18,656,932 | 18,355,689 | 301,243 | 794 | 1,816,677 |
+| 2025 | 365 | 18,486,065 | 18,178,929 | 307,136 | 0 | 1,790,745 |
+| 合计 | 2,043 | 102,212,973 | 100,986,500 | 1,226,473 | 2,525 | 10,081,559 |
+
+- 日表的 100,986,500 行在长表中全部找到。其中 100,983,975 行的两端均在名录中。剩余 2,525 行都涉及名录外的胡杨河市，均不涉及江苏。
+- 仅在长表出现的 1,226,473 行都含名录外端点。其中 113,269 行涉及江苏。这些行已经在图谱的省外和合并范围中单列。表中“日表中名录外”属于日表行数的一部分。
+- [另一套读取程序](../research/crosscheck.py)使用 openpyxl 独立抽查 23 天，包括所有 14 个省内部分缺失日。共匹配 1,087,864 行。长表多出的 14,316 行均含名录外端点。
+
+### 图谱显示时会丢记录吗
+
+[逐格检查程序](../research/check_display.py)将源文件和网页分开读取。用网页的[解码与查询函数](../tests/daily-cells.cjs)遍历 2,192 个日期、13 个城市、两个方向，共 56,992 次查询。每次对照名录中的 366 个位置。**20,859,072 个位置中，数值或缺失状态不一致的有 0 个。** 省内同一条有向记录会分别出现在出发市和到达市的查询里，全省汇总时去重。
+
+这些检查可以发现发布格式和图谱处理之间的差异。两份文件出自同一个模型，它们都无法揭示平台从未识别或从未披露的实际出行。
 
 ## 哪些日期缺失
 
@@ -40,18 +56,32 @@
 
 - 省内有 13 × 12 = 156 个方向，六年共 341,952 个方向日。整日缺失 23,244 格，14 个部分日再缺 277 格。合计缺 23,521 格，收录率 93.12%。完整日占 2,029 / 2,192 = 92.56%。
 - [2025-05-22](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&city=0&dir=out&scope=province&day=20250522) 仅有 28 / 156 个方向。该日南京流出仅收录 3 / 12 个方向，合计不能与完整日直接比较。
-- 跨省按 13 市 × 353 个名录内外地单元 × 两方向 × 2,043 个有数据日，收录 9,763,128 / 18,750,654 个可能方向日。每条跨省有向线路的有值日中位数为 950 天，9,178 个方向中仅 56 个方向在 2,043 天都有记录。**方向格的收录比例不能代替人次覆盖率。**
+- 跨省按 13 市 × 353 个名录内外地单元 × 两方向 × 2,043 个有数据日，收录 9,763,128 / 18,750,654 个可能方向日，约 52.07%。若将整日缺失也纳入分母，按 2,192 个自然日计算约为 48.53%。每条跨省有向线路的有值日中位数为 950 天，9,178 个方向中仅 56 个方向在 2,043 天都有记录。**方向格的收录比例不能代替人次覆盖率。**
 - 以 2025 年为例，按 365 个有记录日计算的省内日均为 5,674,467 人次，仅取 356 个完整日为 5,695,946，相差约 0.38%。这个比较衡量筛选规则的影响，无法估计真实漏报。
 
-可在图谱「数据与方法」下载全部 2,192 个日期的覆盖表。表内缺日的记录行数为 0，人次保持未知。
+### 缺口集中在哪些城市
+
+在这 14 个省内方向不齐的日期中，有 10 天恰好缺一座城市的全部 12 个省内流入或流出方向。另有 1 天镇江的省内流入、流出全部缺失，同时还有其他线路缺失。其余 3 天有分散的缺口。不能据此推断该市当天没人出发或到达。
+
+| 城市 | 全部省内流入缺失 | 全部省内流出缺失 |
+| --- | --- | --- |
+| 苏州 | 2022-07-20 | — |
+| 南通 | 2025-05-27 | 2023-10-29、2025-08-11 |
+| 无锡 | 2024-05-29、2025-07-29、2025-08-01 | — |
+| 常州 | 2025-01-24 | — |
+| 镇江 | 2025-05-22 | 2025-05-22 |
+| 连云港 | — | 2025-11-27 |
+| 盐城 | 2025-12-09 | — |
+
+[部分缺失方向清单 CSV](missing-directions.csv)逐条列出这 14 天的 277 个缺口。清单不重复列出 149 个整日缺失日，后者可在图谱「数据与方法」下载的 [2,192 天覆盖表](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about)中查看。缺日的记录行数为 0，人次保持未知。
 
 ## 有哪些修正因子
 
 [论文](https://doi.org/10.1038/s41597-026-08296-8)和[作者代码](https://github.com/xzbang-oliver/DIMNet-CPC/blob/main/mac_mobility_pipeline.py)描述了以下过程。
 
 1. 先依据互联网和移动互联网普及率调整跨年指数。全国校准主要来自 2024–2025 年，向前回推的四年存在额外不确定性。
-2. 交通运输部的 110 个全国日总量分为 88 个训练日与 22 个留出日。另用 9 个月总量，按月内调整后指数占比分配至各日，作为较弱的训练约束。日观测权重 3，月度拆分值权重 1。作者代码在留出日比较模型，选定后使用全部锚点重新拟合。论文报告的 4.74% 是全国模型留出 WAPE。
-3. 每天共享一个换算系数，等于**模型预测的全国出行人次 ÷ 调整后的全国指数**。各市的迁入或迁出规模指数乘以细分方向占比，再乘当日系数。若同一方向在两端都有估计，取较小值。单端披露则保留该端的估计。
+2. 交通运输部的 110 个全国日总量分为 88 个训练日与 22 个留出日。另用 9 个月总量，按月内调整后指数占比分配至各日，作为较弱的训练约束。日观测训练权重为 3，月度拆分值权重为 1。权重只控制训练中相对影响的大小，不能用来放大线路人次。作者代码在留出日比较模型，选定后使用全部锚点重新拟合。论文报告的 4.74% 是全国模型留出 WAPE。
+3. 每天共享一个换算系数，等于**模型预测的全国出行人次 ÷ 调整后的全国指数**。各市的迁入或迁出规模指数乘以细分方向占比，再乘当日系数。同一方向在两端都有有效估计时取较小值，单端披露则保留该端的估计。作者程序取整到人次。
 4. 披露受到迁入、迁出前 100 名限制。两端均未披露的方向没有估计，长尾可能系统性缺失。保留的方向不分摊全国差额。原始平台指数和全部校准输入未随本仓库提供，逐日换算系数无法从公开结果唯一反推。
 
 ### 为什么没有再乘一个江苏系数
@@ -64,21 +94,37 @@
 | 长表所有行 | 19,670,991,458 | 76.38% |
 | 只取名录内跨城行 | 19,577,328,309 | 76.02% |
 
-全表逐日比值从 37.24% 到 82.78%，中位数为 76.70%。2025 年全年另算为 517.29 亿 / 668.57 亿 ≈ 77.37%。[交通运输部 2025 年统计公报及注 4](https://xxgk.mot.gov.cn/jigou/zhghs/202606/t20260618_4207752.html)的跨区域口径还包含国际间和城乡间出行。上游校准本身使用了部分对照，以上只作规模核对。
+全表逐日比值从 37.24% 到 82.78%，中位数为 76.70%。另核对 9 个校准用月总量，这些月份与上面的直接观测日不重叠。全国线路的合计与这 9 个月参考值的合计之比为 76.59%，月度比值从 73.65% 到 79.91%。2025 年全年另算为 517.29 亿 / 668.57 亿 ≈ 77.37%。[交通运输部 2025 年统计公报及注 4](https://xxgk.mot.gov.cn/jigou/zhghs/202606/t20260618_4207752.html)的跨区域口径还包含国际间和城乡间出行。上游校准本身使用了部分对照，以上只作规模核对。
 
 因此，差额混合了统计范围、榜单截断、两端取小和模型偏差。将每条江苏线路乘以约 1.31 假定每个地区每天的缺口比例都相同，现有证据不支持这个假定。[江苏省交通运输厅公布的 2025 年春运发送旅客数](https://jtyst.jiangsu.gov.cn/art/2025/2/24/art_41904_11499189.html)也不能直接替代含自驾的城际双向人次。图谱保留源值，未作二次扩样。
 
 ### 外部误差有多大
 
-按 `External_Validation` 的参考值和估算值重新计算 Σ|估计 − 参考| / Σ参考。
+[复算脚本](../research/calibration.py)从全国长表重新构造 `External_Validation` 中的 55 个模型估算值，逐一与工作簿对照，均相符。省级按至少一端在当地统计，省内不重复计数。城市按流入与流出求和。城市对沿用作者的验证口径，双向全年合计除以源文件有记录的天数。该特定验证分母会包含某条线路未披露的日期。日常图谱不将未披露的线路填为零。
 
-| 记录范围 | 样本数 | WAPE | 江苏样本数 |
-| --- | ---: | ---: | ---: |
-| 省级 | 35 | 14.37% | 0 |
-| 地级市 | 9 | 25.45% | 0 |
-| 城市对 | 11 | 26.52% | 0 |
+以 **WAPE = Σ|估计 − 参考| ÷ Σ参考** 衡量偏差大小。把每项估计乘 1.31 后重算，与原始估计比较。最后一列保留原尺度，只使用图谱的名录内跨城口径复算。
 
-同一地区或线路可贡献多条比较。55 条中没有江苏省、江苏 13 市或涉及江苏的城市对。误差反映这些样本上的总体偏离，不能直接给江苏单条线路加减 26.52%。如要做地区校准，应先取得相同日期、方向、交通方式与地域范围的独立江苏人次，留出整段日期或整组城市验证，比较校准前后误差与偏差。只有交通方式子集或车辆数时，先限定适用范围。
+| 外部对照 | 条数 | 江苏样本 | 原口径 WAPE | 统一乘 1.31 后 | 只取名录内跨城 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 省级 | 35 | 0 | 14.37% | 26.74% | 13.58% |
+| 地级市 | 9 | 0 | 25.45% | 36.95% | 25.39% |
+| 城市对 | 11 | 0 | 26.52% | 59.51% | 26.52% |
+
+**统一放大使三组误差都增加。** 以各组合计估计额相对合计参考额的偏差看，省级为 −6.04%，市级为 −2.77%，城市对为 +21.76%。全国合计偏低和特定城市对偏高可以同时出现。这项检验使用上游作者选取的样本，没有为江苏调参，也不能推断江苏各市各自的偏差。
+
+同一地区或线路可贡献多条比较。55 条中没有江苏省、江苏 13 市或涉及江苏的城市对。表中“台州市”的行政代码为 331000，属于浙江。误差反映这些样本上的总体偏离，不能直接给江苏单条线路加减 26.52%。如要做地区校准，应先取得相同日期、方向、交通方式与地域范围的独立江苏人次，留出整段日期或整组城市验证，比较校准前后误差与偏差。只有交通方式子集或车辆数时，先限定适用范围。
+
+### 换算系数会改变首页结论吗
+
+假设同一天的所有已发布人次都再次乘以一个相同的正数，允许每天取不同的值。当天双向占比和城市对排名保持不变。跨日合计会改变，因为日期之间的相对权重变了。运行 [verify-cases.cjs](../research/verify-cases.cjs) 可复算下表。
+
+| 案例 | 用每日占比或排名复核 | 能保留的判断 |
+| --- | --- | --- |
+| [苏州与盐城](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&a=4&b=8&from=20250125&to=20250203) | 苏州至盐城占双向合计的比例，2025 年 1 月 25–27 日每天为 89.86%–91.69%，2 月 1–3 日每天为 8.71%–22.22%。 | 两段各三天的主要方向相反。即使改变日期权重，两个窗口的主方向仍然相反。 |
+| [无锡与苏州](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&a=1&b=4&from=20250301&to=20250331) | 2025 年 3 月每天都是省内双向合计第一名，领先第二名最少的一天也有 83,303 估算人次。 | 任意正的逐日共同倍数都保留当月第一名。绝对人次会变化。 |
+| [南京与扬州](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&a=0&b=9&from=20250301&to=20250331) | 先算每天双向人次占当天省内合计的比例。3 月周末日均占比 3.12%，周一至周五 2.62%，按未舍入值算相对高 18.88%。 | 这是每日占比的比较。原始估算人次的日均增幅为 43.13%，会随全国逐日尺度变化。 |
+
+这个假设检验了共同倍率的影响。它没有消除各地平台使用率差异、方向性偏差、榜单遗漏或原始模型取整的影响。
 
 ## 事后异常筛查
 
@@ -86,13 +132,15 @@
 
 - 全国日记录数小于有记录日期中位数 50,536 的 60%，标记 2025-04-03（28,394 行）和 2025-05-22（17,513 行）。
 - 全国线路加总低于直接对照的 60%，在 110 天内标记 [2025-02-06](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&city=0&dir=out&scope=province&day=20250206)。当日长表 81,459,911 人次，对照为 218,751,000，江苏省内的 156 个方向却都有值。
-- 同方向至少有 30 天记录，单日达到 1,000 人次且至少为历史非缺失日中位数的 100 倍，共 21 条，均在跨省范围。[2021-06-19 安顺到常州](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&city=3&dir=in&scope=outside&day=20210619) 为 144,420 人次，该方向 1,689 个有值日中位数为 121。小基数和节假日也会导致高倍数。
+- 同方向至少有 30 天记录，单日达到 1,000 人次且至少为历史非缺失日中位数的 100 倍，共 [21 条待复核记录](review-flags.csv)，均在跨省范围。[2021-06-19 安顺到常州](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&city=3&dir=in&scope=outside&day=20210619) 为 144,420 人次，该方向 1,689 个有值日中位数为 121。小基数和节假日也会导致高倍数。
 - 模型不使用这些事后标记。额外排除目标日或任一滞后日涉及上述三个全国提示日的回测样本，300 天剩 285 天。原模型 WAPE 从 7.86% 到 7.26%，节假日扩展从 6.91% 到 6.46%。这项敏感性分析没有调参，也不能验证源数据的真实准确率。
 
 运行 [data_audit.py](../research/data_audit.py) 可以重算名录筛选、日期覆盖、外部误差、全国比值、极端值和敏感性检查。
 
 ## English summary
 
-Of 2,192 calendar days, 2,029 have estimates for all 156 directed links within Jiangsu, 14 are partial and 149 are absent. The atlas retains 10,081,559 intercity records inside the published 366-unit lookup. It separates 113,269 records beyond that lookup and excludes eight self-links. All six Excel ZIP directories agree on dates. A 23-day cross-format check found 1,087,864 shared rows and 14,316 additional Parquet rows, all outside the lookup.
+Of 2,192 calendar days, 2,029 have estimates for all 156 directed links within Jiangsu, 14 are partial and 149 are absent. The atlas retains 10,081,559 intercity records inside the published 366-unit lookup. It separates 113,269 records beyond that lookup and excludes eight self-links. All 2,043 daily Excel workbooks were compared with the Parquet release, including duplicate multiplicities. All 100,986,500 workbook rows matched. Of these, 2,525 involve Huyanghe outside the lookup, with no Jiangsu endpoint. The 1,226,473 Parquet-only rows all involve unlisted units. Another reader checked a 23-day sample. The map’s daily query function matched every expected value and missing position across 56,992 queries. On ten partial dates, all twelve missing links were in one city’s inbound or outbound direction. [Review the 277 missing links on partial dates](missing-directions.csv) and [21 flagged cross-province values](review-flags.csv).
 
-The upstream model uses adjusted digital penetration, weighted national anchors and a common conversion factor for each day. Links absent from both top-100 disclosures remain unknown. The sum of released links across 110 anchor days equals 76.38% of the ministry reference. Aggregate definitions differ. The ratio does not identify a Jiangsu undercount. None of the 55 external checks cover Jiangsu. No local multiplier, imputation or speculative confidence interval has been applied.
+The upstream model uses adjusted digital penetration, weighted national anchors and a common conversion factor for each day. Links absent from both top-100 disclosures remain unknown. The sum of released links across 110 anchor days equals 76.38% of the ministry reference. Aggregate definitions differ. The ratio does not identify a Jiangsu undercount. None of the 55 external checks cover Jiangsu. [Re-aggregating the original rows](../research/calibration.py) reproduced all 55 published estimates. A uniform 1.31 multiplier raised weighted absolute percentage error from 14.37% to 26.74% for provinces, 25.45% to 36.95% for cities and 26.52% to 59.51% for pairs. No local multiplier, imputation or speculative confidence interval has been applied.
+
+Daily shares and ranks help separate relative patterns from absolute scale. Suzhou to Yancheng accounted for 89.86%–91.69% of two-way traffic each day on 25–27 January 2025 and 8.71%–22.22% each day on 1–3 February. Any common positive multiplier per day preserves the reversal. Wuxi and Suzhou ranked first on each of the 31 days of March 2025. These checks cannot remove direction-specific bias.

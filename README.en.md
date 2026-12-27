@@ -1,6 +1,6 @@
 # Jiangsu Mobility Atlas
 
-[Explore in English](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en) · [中文版](README.md) · [Coverage audit](docs/COVERAGE.md#english-summary) · [Reproduction](docs/METHODS.md) · [Credits](docs/SOURCES.md#english)
+[Explore in English](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en) · [中文版](README.md) · [One-page portfolio in Chinese](docs/portfolio.pdf) · [Coverage audit](docs/COVERAGE.md#english-summary) · [Reproduction](docs/METHODS.md) · [Credits](docs/SOURCES.md#english)
 
 [![Estimated departures from Nanjing to the other twelve Jiangsu cities on 1 October 2025](web/cover.png)](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en)
 
@@ -16,9 +16,9 @@ These are descriptive results chosen after examining the data. Travellers can co
 
 ## What is missing?
 
-The project filters the 102,212,973-row DIMNet-CPC v3 release to 10,081,559 intercity records with a Jiangsu endpoint inside the published lookup. Of these, 318,431 are within Jiangsu and 9,763,128 are cross-province. Another 113,269 unlisted records are counted separately. A recorded route is a nationally calibrated estimate. Links absent from both top-100 lists remain unknown.
+The project filters the 102,212,973-row DIMNet-CPC v3 release to 10,081,559 intercity records with a Jiangsu endpoint inside the published lookup. Of these, 318,431 are within Jiangsu and 9,763,128 are cross-province. Another 113,269 unlisted records are counted separately and eight self-links are excluded. Every listed record matched across the Parquet file and all 2,043 daily workbooks. The map’s daily query function returned the expected values and gaps across 56,992 queries. A recorded route is a nationally calibrated estimate. Links absent from both top-100 lists remain unknown.
 
-All 156 directed links within Jiangsu are present on 2,029 of 2,192 calendar days. Fourteen days are partial and 149 are absent. [Inspect a partial date](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en&day=20250522) or [download daily coverage](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about&lang=en). The authors’ 55 external validation records include no Jiangsu examples. No additional provincial multiplier has been assumed.
+All 156 directed links within Jiangsu are present on 2,029 of 2,192 calendar days. Fourteen days are partial and 149 are absent. [Inspect a partial date](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en&day=20250522) or [download daily coverage](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about&lang=en). The authors’ 55 external validation records include no Jiangsu examples. No additional provincial multiplier has been assumed. The [daily share and ranking checks](docs/COVERAGE.md#english-summary) also show which conclusions survive a change in the national scale.
 
 ## Next-day backtest
 
@@ -38,12 +38,13 @@ cd jiangsu-mobility-atlas
 python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-Open [the local app](http://127.0.0.1:8000/#view=map&lang=en). The static client needs no API key, backend or build step. Cross-province data uses the browser’s gzip DecompressionStream. To check the bundled data and generate a portable HTML file, run these commands with Node.js 18 or newer.
+Open [the local app](http://127.0.0.1:8000/#view=map&lang=en). The static client needs no API key, backend or build step. Cross-province data uses the browser’s gzip DecompressionStream. To check the bundled data and generate a portable HTML file, run these commands with Node.js 18.17 or newer.
 
 ```sh
 node tests/atlas.cjs
 node research/verify-cases.cjs
 node tools/offline.cjs atlas-offline.html https://jiangsu-flow-atlas.russetshore512.chatgpt.site/
+node tests/offline.cjs atlas-offline.html
 ```
 
 [Rebuild instructions](docs/METHODS.md) include the Python scripts, pinned input hashes, independent least-squares checks and optional cross-format audit. City context indicators have separate sources.
