@@ -23,7 +23,7 @@ WAYPOINTS = {  # City-centre anchors, rounded and adjusted for label placement.
     "Changzhou": [119.97,31.78], "Suzhou": [120.62,31.30], "Nantong": [120.88,32.02],
     "Lianyungang": [119.2,34.60], "Huai'an": [119.03,33.58], "Yancheng": [120.15,33.38],
     "Yangzhou": [119.43,32.40], "Zhenjiang": [119.45,32.20], "Taizhou": [119.91,32.49],
-    "Suqian": [118.28,33.96],
+    "Suqian": [118.28,33.96], "Shanghai": [121.47,31.23],
 }
 
 
@@ -74,9 +74,10 @@ def compact(geom, tolerance):
 
 
 def main(source, output, download):
-    layers = {k:[] for k in ("land", "province", "lakes", "rivers", "river", "highways", "roads")}
+    layers = {k:[] for k in ("land", "province", "shanghai", "lakes", "rivers", "river", "highways", "roads")}
     for rec, g in features(source, "admin_1_states_provinces", download):
-        layers["province" if rec.name == "Jiangsu" else "land"].extend(compact(g,.009))
+        layer = {"Jiangsu": "province", "Shanghai": "shanghai"}.get(rec.name,"land")
+        layers[layer].extend(compact(g,.009))
     for _, g in features(source,"lakes",download):
         layers["lakes"].extend(compact(g,.008))
     for rec, g in features(source,"rivers_lake_centerlines",download):

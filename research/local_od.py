@@ -1,6 +1,6 @@
 """Offline, route-specific audit for a future like-for-like benchmark.
 
-python research/local_od.py PATH_TO_CSV PATH_TO_SCOPE_JSON
+python research/local_od.py PATH_TO_CSV PATH_TO_SCOPE_JSON [--include-shanghai]
 Outputs a diagnostic to stdout. Never changes or expands the atlas. No packages
 needed beyond Python 3.10+. Do not submit individual records or private files.
 """
@@ -42,7 +42,25 @@ def validate_scope(scope):
             raise ValueError(f"Document {key} before proceeding")
 
 
-def read_rows(stream, flows, audit):
+def combined_flows(flows, links):
+    """Build Jiangsu + Shanghai matrices without converting unknown values to zero."""
+    if set(flows) != set(links):
+        raise ValueError("City archive dates disagree")
+    merged = {}
+    for d, row in flows.items():
+        if len(row) != 169 or len(links[d]) != 26:
+            raise ValueError(f"Unexpected network shape on {d}")
+        joint = [None] * 196
+        for i in range(13):
+            joint[i*14:i*14+13] = row[i*13:i*13+13]
+            joint[i*14+13], joint[182+i] = links[d][2*i:2*i+2]
+        merged[d] = joint
+    return merged
+
+
+def read_rows(stream, flows, audit, include_shanghai=False):
+    cities = CITIES + (["上海市"] if include_shanghai else [])
+    width = len(cities)
     reader = csv.DictReader(stream, strict=True)
     if reader.fieldnames != FIELDS:
         raise ValueError("Expected exactly " + ",".join(FIELDS))
@@ -59,8 +77,8 @@ def read_rows(stream, flows, audit):
             raise ValueError(f"ISO date expected on line {n}") from e
         if d.isoformat() != day or d.year not in (2023, 2024, 2025):
             raise ValueError(f"Use a 2023–2025 YYYY-MM-DD date on line {n}")
-        if a == b or a not in CITIES or b not in CITIES:
-            raise ValueError(f"Need two distinct Jiangsu prefectures on line {n}")
+        if a == b or a not in cities or b not in cities:
+            raise ValueError(f"Need two distinct cities in the selected network on line {n}")
         if (a, b, day) in seen:
             raise ValueError(f"Duplicate direction-day on line {n}")
         seen.add((a, b, day))
@@ -72,16 +90,16 @@ def read_rows(stream, flows, audit):
         problem = None
         if row is None:
             problem = "date_absent"
-        elif row[CITIES.index(a)*13+CITIES.index(b)] is None:
+        elif row[cities.index(a)*width+cities.index(b)] is None:
             problem = "link_absent"
-        elif sum(x is not None for x in row) < 156:
+        elif sum(x is not None for x in row) < width*(width-1):
             problem = "partial_network"
         elif k in audit["national"]["thin"] or k in audit["national"]["low"]:
             problem = "national_warning"
         if problem:
             group["excluded"].append({"date": day, "reason": problem})
             continue
-        v = row[CITIES.index(a)*13+CITIES.index(b)]
+        v = row[cities.index(a)*width+cities.index(b)]
         if type(v) is not int or v < 0:
             raise ValueError(f"Invalid atlas value on {day}")
         group["rows"].append((day, v, int(count)))
@@ -123,11 +141,15 @@ def evaluate(pair, group):
                 test_wape_change_pp=100*(scaled["wape"]-raw["wape"]), months=by_month)
 
 
-def run(path, metadata):
+def run(path, metadata, include_shanghai=False):
     validate_scope(read_json(metadata))
+    flows = read_json(DATA / "flows.json")
+    if include_shanghai:
+        flows = combined_flows(flows, read_json(DATA / "shanghai.json")["links"])
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        grouped = read_rows(stream, read_json(DATA / "flows.json"), read_json(DATA / "audit.json"))
+        grouped = read_rows(stream, flows, read_json(DATA / "audit.json"), include_shanghai)
     return {"warning": "Declared comparability is not independently verified. No change to atlas.",
+            "network": "delta" if include_shanghai else "province",
             "train_years": [2023, 2024], "test_year": 2025,
             "minimum_days": list(MIN_DAYS), "minimum_months": list(MIN_MONTHS),
             "results": [evaluate(pair, grouped[pair]) for pair in sorted(grouped)]}
@@ -137,8 +159,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv_path", type=Path)
     parser.add_argument("scope_json", type=Path)
+    parser.add_argument("--include-shanghai", action="store_true",
+                        help="Use the 14-city network and require 182 directions on eligible days")
     args = parser.parse_args()
     try:
-        print(json.dumps(run(args.csv_path, args.scope_json), ensure_ascii=False, indent=2, allow_nan=False))
+        print(json.dumps(run(args.csv_path, args.scope_json, args.include_shanghai), ensure_ascii=False, indent=2, allow_nan=False))
     except (ValueError, OSError, csv.Error) as e:
         sys.exit(f"Rejected: {e}")

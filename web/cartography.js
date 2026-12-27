@@ -27,7 +27,7 @@ function geoPaths() {
     for(const flat of lines){
       path.moveTo(flat[0],flat[1]);
       for(let j=2;j<flat.length;j+=2)path.lineTo(flat[j],flat[j+1]);
-      if(['land','province','lakes'].includes(key))path.closePath();
+      if(['land','province','shanghai','lakes'].includes(key))path.closePath();
     }
     geometry[key]=path;
   }
@@ -35,9 +35,9 @@ function geoPaths() {
 }
 function drawTerrain(f) {
   const {w,h,cx,cy,k,left,compact,top,bottom,xy}=f;
-  const dark=S.theme==='dark', external=S.scope!=='province';
+  const dark=S.theme==='dark', external=!isRegional();
   const px=Math.min(2,devicePixelRatio||1);
-  const key=[w,h,cx,cy,k,camera.x,camera.y,px,S.theme,S.lang,external].join(':');
+  const key=[w,h,cx,cy,k,camera.x,camera.y,px,S.theme,S.lang,S.scope].join(':');
   if(background===key)return;
   background=key;
   const canvas=$('base'),c=canvas.getContext('2d');
@@ -60,9 +60,11 @@ function drawTerrain(f) {
   const land=c.createLinearGradient(-1500,-2150,1600,2000);
   land.addColorStop(0,color('#1b4053','#f2faf7'));land.addColorStop(1,color('#15425a','#f5fcfc'));
   paint('province',land,null);c.shadowBlur=0;
+  const sh=S.scope==='delta';
+  paint('shanghai',sh?color('#1a4d5c','#deefea'):color('#102635','#e2ecee'),null);
   c.save();
   c.beginPath();
-  const clip=new Path2D();clip.addPath(path.land);clip.addPath(path.province);c.clip(clip,'evenodd');
+  const clip=new Path2D();clip.addPath(path.land);clip.addPath(path.province);clip.addPath(path.shanghai);c.clip(clip,'evenodd');
   paint('roads',null,color('rgba(121,170,191,.105)','rgba(105,150,152,.14)'),.6);
   paint('highways',null,color('rgba(134,181,201,.165)','rgba(111,160,162,.24)'),.8);
   c.restore();
@@ -70,6 +72,7 @@ function drawTerrain(f) {
   paint('rivers',null,color('#0b2c41','#b1d7e7'),1.2);
   paint('river',null,color('#092639','#abd8e9'),Math.min(8,3.2*Math.sqrt(camera.z)));
   paint('province',null,color('#5792a2','#71aeb2'),1.13);
+  paint('shanghai',null,sh?color('#74b9be','#519d9d'):color('#2c4958','#bccfd3'),1.1);
   c.restore();
   if(external){
     c.fillStyle=color('rgba(6,23,35,.76)','rgba(240,250,252,.88)');c.fillRect(0,0,w,h);
@@ -101,7 +104,7 @@ function drawTerrain(f) {
     place('山  东  省','S H A N D O N G',117.94,35.05);
     place('浙  江  省','Z H E J I A N G',118.86,30.77);
     place('黄   海','YELLOW SEA',122.1,33.8,'water');
-    place('上海','Shanghai',121.55,31.18,'place');
+    if(!sh)place('上海','Shanghai',121.55,31.18,'place');
     place('合肥','Hefei',117.27,31.83,'place');
     place('蚌埠','Bengbu',117.38,32.94,'place');
     if(camera.z>1.35){place('太湖','Taihu',120.19,31.16,'water');place('洪泽湖','Hongze',118.69,33.28,'water');}
@@ -114,7 +117,7 @@ function drawRoutes(f=frame()){
   if(!mapRecord||!$('routes')||S.view!=='map')return;
   const panel=$('routes'),focus=document.activeElement?.closest?.('#routes [data-node]')?.dataset.node;
   const key=mapHover>=0?mapHover:S.selected;
-  if(S.scope!=='province'){drawBands(f,key);return;}
+  if(!isRegional()){drawBands(f,key);return;}
   const {w,h,compact,bottom,left}=f;
   const dark=S.theme==='dark',inward=S.dir==='in',accent=mapColor();
   const core=dark?(inward?'#6beadc':'#ffc17a'):(inward?'#067a78':'#d75d12');
@@ -122,7 +125,7 @@ function drawRoutes(f=frame()){
   const [x,y]=projectCity(f,S.city);
   const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   let paths='', nodes='',tooltip='';
-  const pts=db.geo.points.map(p=>f.xy(p));
+  const pts=db.geo.points.slice(0,S.scope==='delta'?14:13).map(p=>f.xy(p));
   const rows=mapRecord.list, locked=rows.find(r=>r.j===key);
   const defs=`<defs><radialGradient id="pulse"><stop stop-color="${core}" stop-opacity=".67"/><stop offset="1" stop-color="${core}" stop-opacity="0"/></radialGradient></defs>`;
   const effect=`<circle cx="${x}" cy="${y}" r="40" fill="url(#pulse)" opacity=".55"/>`;
@@ -155,8 +158,8 @@ function drawRoutes(f=frame()){
   }
   const fits=([a,b,ww,hh])=>a-ww>left+3&&a+ww<w-4&&b-hh>f.top-4&&b+hh<bottom-4&&
     !taken.some(([p,q,u,v])=>Math.abs(p-a)<ww+u+1&&Math.abs(q-b)<hh+v+1);
-  const pref=['W','E','W','W','E','E','E','E','E','W','S','N','N'];
-  const order=[...new Set([S.city,9,10,11,3,1,4,2,6,12,7,8,5,0])];
+  const pref=['W','E','W','W','E','E','E','E','E','W','S','N','N','E'];
+  const order=[...new Set([S.city,13,9,10,11,3,1,4,2,6,12,7,8,5,0])].filter(i=>i<pts.length);
   for(const i of order){
     const [a,b]=pts[i],center=i===S.city,active=i===key,r=rows.find(z=>z.j===i);
     if(a<left-80||a>w+80||b< -45||b>bottom+55)continue;

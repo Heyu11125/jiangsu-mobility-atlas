@@ -23,7 +23,7 @@ function header(){
           <path d="M4 18C20 18 19 6 32 6"/><path d="M4 28C20 28 23 14 43 14"/><path d="M5 38C23 38 25 24 43 24"/>
         </g><circle cx="37" cy="37" r="4.7" fill="var(--gold)"/>
       </svg>
-      <span><b>${branding()}</b><small>${t('Jiangsu Mobility Atlas','江苏人口流动图谱')}</small></span>
+      <span><b>${branding()}</b><small>${t('Jiangsu + Shanghai','江苏 13 市与上海')}</small></span>
     </button>
     <nav aria-label="${t('主要视图','Main views')}">${nav.map(([view,label],i)=>`<button data-view="${view}" aria-label="${label}" ${S.view===view?'aria-current="page"':''}><span class="nav-wide">${label}</span><span class="nav-small">${shortNav[i]}</span></button>`).join('')}</nav>
     <div id="tools">
@@ -33,7 +33,7 @@ function header(){
       <button id="export" class="action" title="${t('导出当前数据 CSV','Export current data as CSV')}" aria-label="${t('导出当前数据 CSV','Export current data as CSV')}" disabled ${S.view==='about'?'hidden':''}>${icon('download',17)}<span>${t('导出数据','Export')}</span></button>
     </div>`;
   $('brand').onclick=()=>{
-    const {lang,theme}=S;Object.assign(S,defaults,{lang,theme});navigate('map');
+    const {lang,theme}=S;Object.assign(S,home,{lang,theme});navigate('map');
   };
   $('lang').onclick=()=>{S.lang=S.lang==='zh'?'en':'zh';render();remember();$('lang').focus({preventScroll:true});};
   $('share').onclick=share;
@@ -45,7 +45,8 @@ function navigate(view) {
   $('content').focus({preventScroll:true});
 }
 function mapDay(day,cityIndex,other=-1,dir='out') {
-  Object.assign(S,{day,city:cityIndex,selected:other,dir,scope:'province'});
+  if(cityIndex===13||other===13)setNetwork('delta');
+  Object.assign(S,{day,city:cityIndex,selected:other,dir,scope:S.net});
   navigate('map');
 }
 function render(){
@@ -64,9 +65,13 @@ function render(){
 }
 async function init() {
   readHash();skin();
-  const [flows,geo,names,context,baseline,extension,audit,omitted,regional]=await Promise.all(
-    ['flows','region','names','context','hindcast','calendar','audit','omitted','regional'].map(n=>asset(n+'.json')));
-  Object.assign(db,{data:M.ingest(flows),geo,names,context,baseline,extension,audit,omitted,regional});
+  const [flows,geo,names,context,baseline,extension,audit,omitted,regional,shanghai,model,municipality]=await Promise.all(
+    ['flows','region','names','context','hindcast','calendar','audit','omitted','regional','shanghai','delta','municipality'].map(n=>asset(n+'.json')));
+  Object.assign(db,{data:M.ingest(flows),geo,names,context,baseline,extension,audit,omitted,regional,shanghai,model,municipality});
+  db.delta=M.expand(db.data,shanghai);
+  db.context14=Object.fromEntries(years.map(y=>[y,{...context[y],cities:[...context[y].cities,municipality[y].city]}]));
+  if(db.delta.full.length!==2027||model.baseline.cities.length!==14||model.extension.holiday.length!==300||
+    shanghai.omitted.length!==2043||db.names[72][0]!=='上海市')throw Error('Shanghai archive incomplete');
   if(regional.windows!==15||regional.suzhou.rows.length!==8||regional.jiangsu.rows.length!==6||omitted.length!==2043||audit.counts.internal.rows!==318431||db.data.full.length!==2029||db.data.dates.length!==2043||db.names.length!==353||
     db.baseline.dates.length!==300||db.extension.holiday.length!==300)throw Error('Archive incomplete');
   $('skip').onclick=e=>{e.preventDefault();$('content').focus();};

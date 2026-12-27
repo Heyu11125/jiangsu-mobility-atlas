@@ -56,7 +56,7 @@ def augment(values, first, last):
         # Scheduled status at the target and on recent comparison dates.
         events.append(flags(d) + [v for lag in (1, 7)
                                   for v in flags(d-lag*DAY)[:4]])
-    features = np.repeat(np.array(events)[:,None,:], 13, axis=1)
+    features = np.repeat(np.array(events)[:,None,:], y.shape[1], axis=1)
     return dates, np.concatenate([x, features], axis=2), y, skipped
 
 
@@ -92,7 +92,7 @@ def verify(values, original, report):
     # Independent least-squares solution, plus a temporal perturbation of the target and future.
     _, x, y, _ = augment(values, 2023, 2024)
     ds, xx, ref, _ = augment(values, 2025, 2025)
-    for j in range(13):
+    for j in range(y.shape[1]):
         a = x[:,j]
         response = np.log(y[:,j])
         mu, sd = a.mean(axis=0), a.std(axis=0)
@@ -104,13 +104,13 @@ def verify(values, original, report):
         np.testing.assert_array_equal(alt, np.asarray(report["holiday"])[:,j])
     split = date(2025, 4, 3)
     alt_values = {d:v if d<split else v*2 for d,v in values.items()}
-    altered = run(alt_values, base.run(alt_values))
+    altered = run(alt_values, base.run(alt_values, original["cities"]))
     cut = ds.index(split.strftime("%Y%m%d"))+1
     for key in ("holiday","yesterday"):
         assert altered[key][:cut] == report[key][:cut]
     assert report["validation"] == altered["validation"] and report["alpha"] == altered["alpha"]
     assert Counter(report["groups"]) == Counter({k:v["days"] for k,v in report["breakdown"].items()})
-    assert len(report["groups"]) == 300
+    assert len(report["groups"]) == len(original["dates"])
     for key in ("yesterday", "holiday", "week", "median", "ridge"):
         e = np.abs(ref - np.asarray((report if key in report else original)[key]))
         assert abs(report["metrics"][key]["wape"] - 100*e.sum()/ref.sum()) < .000001

@@ -21,7 +21,7 @@ function mounts(id,fn){
 }
 function viewContent(html,exporter=null){
   chartJobs=[];exportRows=exporter;$('export').disabled=!exporter;
-  $('content').innerHTML=html;
+  $('content').innerHTML=html;wireNetwork();
 }
 function rerender(fn,focusId){
   noTip();remember();fn();
@@ -79,18 +79,18 @@ function linePlot(id,rows,series,from,to,choose) {
 }
 function matrixHTML(m) {
   const max=Math.max(...m.matrix);
-  const label=i=>t(CN[i],['NJ','WX','XZ','CZ','SZ','NT','LYG','HA','YC','YZ','ZJ','TZ','SQ'][i]);
-  const header='<i></i>'+CN.map((_,j)=>`<i title="${clean(city(j))}" class="${j===S.b?'highlight':''}">${label(j)}</i>`).join('');
+  const label=i=>t(CN[i],['NJ','WX','XZ','CZ','SZ','NT','LYG','HA','YC','YZ','ZJ','TZ','SQ','SH'][i]);
+  const header='<i></i>'+CN.slice(0,m.n).map((_,j)=>`<i title="${clean(city(j))}" class="col ${j===S.b?'highlight':''}">${label(j)}</i>`).join('');
   const row=(name,i)=>{
     let html=`<i title="${clean(city(i))}" class="${i===S.a?'highlight':''}">${label(i)}</i>`;
-    for(let j=0;j<13;j++){
-      const v=m.matrix[i*13+j];
+    for(let j=0;j<m.n;j++){
+      const v=m.matrix[i*m.n+j];
       const text=city(i)+t(' 至 ',' to ')+city(j)+' · '+fmt(v)+' '+t('人次','trips');
-      html+=i===j?'<span class="self"></span>':`<button data-cell="${i*13+j}" aria-pressed="${i===S.a&&j===S.b}" class="${i===S.b&&j===S.a?'rev':''}" style="--fraction:${.065+.935*Math.pow(v/(max||1),.52)}" aria-label="${clean(text)}"></button>`;
+      html+=i===j?'<span class="self"></span>':`<button data-cell="${i*m.n+j}" aria-pressed="${i===S.a&&j===S.b}" class="${i===S.b&&j===S.a?'rev':''}" style="--fraction:${.065+.935*Math.pow(v/(max||1),.52)}" aria-label="${clean(text)}"></button>`;
     }
     return html;
   };
-  return `<div class="matrixwrap"><div class="matrix">${header}${CN.map(row).join('')}</div></div>
+  return `<div class="matrixwrap"><div class="matrix" style="--size:${m.n}">${header}${CN.slice(0,m.n).map(row).join('')}</div></div>
     <div class="heatscale">${t('少','Low')} <i></i> ${t('多','High')}<span>${t('最高','Peak')} ${trips(max)}</span></div>`;
 }
 function chartBox(id,label) {

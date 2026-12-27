@@ -1,0 +1,174 @@
+{
+  "2020": {
+    "city": {
+      "code": "310000",
+      "name": "上海",
+      "population": 2488.36,
+      "gdp": 41603.87,
+      "passengers": null,
+      "roadKm": 12917,
+      "expresswayKm": 845
+    },
+    "roadDepartures": 1332,
+    "sources": [
+      {
+        "label": "上海统计年鉴 2025 · 2.1 年末常住人口",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C02/C0201B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 3.1 上海市生产总值",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C03/C0301B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2023 · 15.1 运输线路长度",
+        "url": "https://tjj.sh.gov.cn/tjnj/2023tjnj/C1501.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 15.3 旅客发送量",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C15/C1503B.htm"
+      }
+    ]
+  },
+  "2021": {
+    "city": {
+      "code": "310000",
+      "name": "上海",
+      "population": 2489.43,
+      "gdp": 47059.37,
+      "passengers": null,
+      "roadKm": 13083,
+      "expresswayKm": 851
+    },
+    "roadDepartures": 1479,
+    "sources": [
+      {
+        "label": "上海统计年鉴 2025 · 2.1 年末常住人口",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C02/C0201B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 3.1 上海市生产总值",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C03/C0301B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2023 · 15.1 运输线路长度",
+        "url": "https://tjj.sh.gov.cn/tjnj/2023tjnj/C1501.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 15.3 旅客发送量",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C15/C1503B.htm"
+      }
+    ]
+  },
+  "2022": {
+    "city": {
+      "code": "310000",
+      "name": "上海",
+      "population": 2475.89,
+      "gdp": 48594.47,
+      "passengers": null,
+      "roadKm": 13005,
+      "expresswayKm": 851
+    },
+    "roadDepartures": 2860,
+    "sources": [
+      {
+        "label": "上海统计年鉴 2025 · 2.1 年末常住人口",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C02/C0201B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 3.1 上海市生产总值",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C03/C0301B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2023 · 15.1 运输线路长度",
+        "url": "https://tjj.sh.gov.cn/tjnj/2023tjnj/C1501.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 15.3 旅客发送量",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C15/C1503B.htm"
+      }
+    ]
+  },
+  "2023": {
+    "city": {
+      "code": "310000",
+      "name": "上海",
+      "population": 2487.45,
+      "gdp": 51404.47,
+      "passengers": null,
+      "roadKm": 12989,
+      "expresswayKm": 881
+    },
+    "roadDepartures": 6326,
+    "sources": [
+      {
+        "label": "上海统计年鉴 2025 · 2.1 年末常住人口",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C02/C0201B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 3.1 上海市生产总值",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C03/C0301B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 15.1 运输线路长度",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C1501.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 15.3 旅客发送量",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C15/C1503B.htm"
+      }
+    ]
+  },
+  "2024": {
+    "city": {
+      "code": "310000",
+      "name": "上海",
+      "population": 2480.26,
+      "gdp": 53926.71,
+      "passengers": null,
+      "roadKm": 12998,
+      "expresswayKm": 881
+    },
+    "roadDepartures": 7107,
+    "sources": [
+      {
+        "label": "上海统计年鉴 2025 · 2.1 年末常住人口",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C02/C0201B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 3.1 上海市生产总值",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C03/C0301B.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 15.1 运输线路长度",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C1501.htm"
+      },
+      {
+        "label": "上海统计年鉴 2025 · 15.3 旅客发送量",
+        "url": "https://tjj.sh.gov.cn/tjnj/2025tjnj/C15/C1503B.htm"
+      }
+    ]
+  },
+  "2025": {
+    "city": {
+      "code": "310000",
+      "name": "上海",
+      "population": 2485.41,
+      "gdp": 56708.71,
+      "passengers": null,
+      "roadKm": null,
+      "expresswayKm": null
+    },
+    "roadDepartures": null,
+    "sources": [
+      {
+        "label": "上海市统计局 · 2025 年上海市国民经济和社会发展统计公报",
+        "url": "https://tjj.sh.gov.cn/tjgb/20260330/e0772941e8e041eaaad2df850b44ef98.html"
+      },
+      {
+        "label": "上海市统计局 · 2025 年上海市国民经济运行情况",
+        "url": "https://tjj.sh.gov.cn/tjxw/20260120/d3f4918a77484c77bed173db6aaef33c.html"
+      }
+    ]
+  }
+}

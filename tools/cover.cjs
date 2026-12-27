@@ -5,11 +5,11 @@ const {createCanvas}=require('@napi-rs/canvas');
 const fs=require('node:fs'),path=require('node:path');
 const M=require('../web/metrics.js');
 const geo=require('../web/data/region.json');
-const data=M.ingest(require('../web/data/flows.json'));
-const record=M.daily(data,'20251001',0,'out');
+const data=M.expand(M.ingest(require('../web/data/flows.json')),require('../web/data/shanghai.json'));
+const focus=13,record=M.daily(data,'20251001',focus,'out');
 const img=createCanvas(1200,630),c=img.getContext('2d');
 const accent='#67f4da',gold='#ffc27b',light='#f3fcff',dim='#97b5c4';
-const pos=([x,y])=>[884+x*.128,310+y*.128];
+const pos=([x,y])=>[872+x*.124,307+y*.124];
 const cities=geo.points.map(pos);
 function type(value,x,y,fontSize,col=light,weight=500,align='left',halo=0){
   c.font=`${weight} ${fontSize}px "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`;
@@ -37,6 +37,7 @@ c.lineCap=c.lineJoin='round';
 c.fillStyle='#0b2739';c.fillRect(0,0,1200,630);
 shape('land','#112b3e','#214157',1);
 shape('province','#1b4457','#538092',1.4);
+shape('shanghai','#194a59','#70bfc0',1.5);
 shape('lakes','#0b2639','#254659',.7);
 shape('rivers',null,'#29608177',.9);
 shape('river',null,'#071f2eee',3.5);
@@ -47,7 +48,7 @@ c.beginPath();for(let k=0;k<1200;k+=60){c.moveTo(k,0);c.lineTo(k,630);c.moveTo(0
 const wash=c.createLinearGradient(0,0,1200,0);
 wash.addColorStop(0,'#081724');wash.addColorStop(.37,'#081724fc');wash.addColorStop(.6,'#08172423');wash.addColorStop(1,'#0817240a');
 c.fillStyle=wash;c.fillRect(0,0,1200,630);
-const [x,y]=cities[0];
+const [x,y]=cities[focus];
 for(const {j,v} of record.list){
   const [a,b]=cities[j], dx=a-x,dy=b-y,len=Math.hypot(dx,dy);
   const bend=(.14+Math.min(.17,Math.abs(dx)/len*.18))*(dx<0?-1:1);
@@ -62,15 +63,15 @@ for(const {j,v} of record.list){
     c.rotate(angle);c.fillStyle=accent;c.beginPath();c.moveTo(-5,-6);c.lineTo(8,0);c.lineTo(-5,6);c.closePath();c.fill();c.restore();
   }
 }
-const labels='南京 无锡 徐州 常州 苏州 南通 连云港 淮安 盐城 扬州 镇江 泰州 宿迁'.split(' ');
-const offsets=[[-26,8],[14,4],[-15,7],[-15,11],[13,8],[15,8],[14,7],[14,5],[14,5],[-14,4],[0,31],[0,-15],[0,-16]];
+const labels='南京 无锡 徐州 常州 苏州 南通 连云港 淮安 盐城 扬州 镇江 泰州 宿迁 上海'.split(' ');
+const offsets=[[-14,7],[15,6],[-15,7],[-14,5],[-13,12],[14,8],[14,7],[14,5],[14,5],[-14,4],[0,30],[0,-13],[0,-15],[22,8]];
 cities.forEach(([a,b],j)=>{
   const [u,v]=offsets[j];
-  const col=j===0?gold:accent;
-  dot(a,b,j?12:24,j?'#6ef3db26':'#ffba6155');
-  dot(a,b,j?6:12,col,light);
-  if(!j)dot(a,b,5,'#0b2433');
-  type(labels[j],a+u,b+v,j?17:22,j?light:gold,700,u<0?'right':u?'left':'center',5);
+  const hub=j===focus,col=hub?gold:accent;
+  dot(a,b,hub?24:12,hub?'#ffba6155':'#6ef3db26');
+  dot(a,b,hub?12:6,col,light);
+  if(hub)dot(a,b,5,'#0b2433');
+  type(labels[j],a+u,b+v,hub?22:17,hub?gold:light,700,u<0?'right':u?'left':'center',5);
 });
 const left=60;
 c.strokeStyle=accent;c.lineWidth=5;
@@ -78,13 +79,13 @@ for(let i=0;i<3;i++){
   c.beginPath();c.moveTo(left,80+i*10);c.bezierCurveTo(76,80+i*10,82,66+i*10,94,66+i*10);c.stroke();
 }
 dot(94,99,4,gold);
-type('J I A N G S U    /    2 0 2 0 – 2 0 2 5',116,91,19,accent,600);
+type('JIANGSU   +   SHANGHAI     /     2020 – 2025',116,91,19,accent,600);
 type('江苏人口流动图谱',left-3,212,60,light,700);
 type('Jiangsu Mobility Atlas',left,268,36,dim,600);
-type('2025.10.01     ·     南京流向省内其他 12 市',left,370,21,light,500);
+type('2025.10.01     ·     上海流向江苏 13 市',left,370,21,light,500);
 type((record.total/10000).toFixed(2),left-2,456,76,gold,700);
 type('万人次（估算）',left+c.measureText((record.total/10000).toFixed(2)).width+17,452,22,light,500);
-const daily=data.byYear['2025'].filter(d=>data.count[d]===156).map(d=>[d,M.daily(data,d,0,'out').total]);
+const daily=data.byYear['2025'].filter(d=>data.count[d]===data.edges).map(d=>[d,M.daily(data,d,focus,'out').total]);
 const peak=Math.max(...daily.map(x=>x[1]));
 let last,marker;
 c.beginPath();

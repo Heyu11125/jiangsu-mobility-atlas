@@ -1,6 +1,6 @@
 # 方法与复现 · Methods and replication
 
-[图谱](https://jiangsu-flow-atlas.russetshore512.chatgpt.site) · [覆盖核查](COVERAGE.md) · [English overview](../README.en.md) · [来源与使用范围](SOURCES.md)
+[图谱](https://jiangsu-flow-atlas.russetshore512.chatgpt.site) · [苏沪 14 市](SHANGHAI.md) · [江苏 13 市](COVERAGE.md) · [English overview](../README.en.md) · [来源与使用范围](SOURCES.md)
 
 ## 1. 从原始发布物重建
 
@@ -10,6 +10,8 @@
 
 ```sh
 node tests/atlas.cjs
+node tests/shanghai.cjs
+node research/shanghai-tables.cjs --check
 node research/verify-cases.cjs
 node research/review-tables.cjs --check
 node research/regional.cjs
@@ -19,6 +21,7 @@ python -m pip install -r research/requirements.txt
 python research/hindcast.py web/data/flows.json web/data/hindcast.json
 python research/validate_hindcast.py web/data/flows.json web/data/hindcast.json
 python research/holiday_model.py
+python research/delta_model.py
 node tests/atlas.cjs
 ```
 
@@ -33,7 +36,12 @@ python research/hindcast.py web/data/flows.json web/data/hindcast.json
 python research/validate_hindcast.py web/data/flows.json web/data/hindcast.json
 python research/holiday_model.py
 python research/data_audit.py ../atlas-sources --download
+python research/shanghai.py ../atlas-sources --write
+python research/delta_model.py --write
+node research/shanghai-tables.cjs
+node tests/shanghai.cjs
 python research/check_display.py ../atlas-sources
+python research/check_display.py ../atlas-sources --include-shanghai
 node research/regional.cjs
 node tests/regional.cjs
 python research/check_regional.py ../atlas-sources
@@ -51,6 +59,11 @@ node tests/atlas.cjs
 
 ```sh
 python research/check_display.py ../atlas-sources
+python research/check_display.py ../atlas-sources --include-shanghai
+python research/shanghai.py ../atlas-sources
+python research/delta_model.py
+node tests/shanghai.cjs
+node research/shanghai-tables.cjs --check
 ```
 
 取得[校准工作簿](SOURCES.md)后，还可单独运行下面的命令。程序依据工作簿的地区、日期和聚合说明，从长表逐项复建 55 个对照估算值，检查 110 个日总量和 9 个月总量的比例，再比较原尺度、假设整体乘 1.31 和名录内跨城口径。不会改动图谱或写出第三方观测表。
@@ -67,7 +80,7 @@ python research/calibration.py ../atlas-sources
 python research/full_check.py ../atlas-sources --download
 ```
 
-也可手工将 v3 的 `DIMNet-CPC_daily_excel_YYYYv1.0.zip` 放到 `../atlas-sources/years`，移除 `--download`，按需添加 `--years 2024 2025` 或 `--workers 2`。结果见[两种文件是否一致](COVERAGE.md#两种文件是否一致)。
+也可手工将 v3 的 `DIMNet-CPC_daily_excel_YYYYv1.0.zip` 放到 `../atlas-sources/years`，移除 `--download`，按需添加 `--years 2024 2025` 或 `--workers 2`。结果见[两种文件是否一致](COVERAGE.md#两种文件是否一致)。 输出末两列单列沪苏重叠行与上海新增行。[上海扩展](SHANGHAI.md)列出六年分项。
 
 另有轻量抽查供小流量网络使用。需要 `curl` 和能访问 Figshare 的网络。脚本按 HTTP Range 读取六个年包的 ZIP 目录和 23 张日表，检查样本的 CRC，再用 openpyxl 独立读取。缓存位于来源目录的 `spot` 下。抽查本身不校验六个压缩包的完整内容。
 
@@ -87,16 +100,22 @@ python tools/basemap.py ../atlas-sources/geography --download
 
 ## 2. 数据结构与统计规则
 
+上海是单个直辖市节点。前端保留江苏 13 市矩阵，按日期合并 26 个上海方向，得到 14 × 14 矩阵。两种范围的年度总量、排名和预测分别计算。[上海口径](SHANGHAI.md)提供逐日复核表和来源。
+
 - `web/data/flows.json` 以 `YYYYMMDD` 为键。每个数组是 13 × 13 行优先矩阵。城市按 320100 到 321300 排序，行表示出发，列表示到达。对角线不适用。其余 `null` 表示未披露，0 只用于源文件明确给出的零。
 - `web/data/outside/00.bin` 至 `25.bin` 以 `2 × 城市下标 + 方向` 编号，流出为 0，流入为 1。按 `names.json` 中的 353 个地区逐列存放，每列含升序的 2,043 个日期。起始值及未披露哨兵为 −1。逐日差分后按 ZigZag、变长整数和 gzip 编码，浏览器还原为按日的 Int32Array。每次选取一个城市和方向只需加载一个切片。
 - `web/data/omitted.json` 按同一日期和 26 个方向提供名录外行数与合计人次，空位表示没有相应源表行。它与 `audit.json` 仅用于核查，未叠加到线路上。
+- `shanghai.json` 按江苏城市顺序记录每日 26 个方向。每组先存江苏到上海，再存上海到江苏。`omitted` 按上海流出、流入顺序列出名录外记录。`outside/26.bin` 和 `27.bin` 为上海流出、流入的其他地区，复用原有列序，上海自身所在列始终缺失。
+- `municipality.json` 单列上海年度指标及来源。`delta.json` 提供苏沪范围独立训练的回测结果与敏感性检查。
 - `web/data/context.json` 是按年手工整理的城市指标和对应来源。缺少可信、同口径依据时使用 `null`。人口、当年价 GDP、公路客运量及里程均未充当逐日流量校准变量或预测输入。
 - `hindcast.json` 保存基础方法、参考估计、日期和排除原因。`calendar.json` 保存前一日基线、假日扩展、日历和分组结果。两个文件内的 WAPE 已乘 100，`audit.json` 和浏览器评分函数用比例。
 - `data_audit.py` 会记录名录筛选、缺口、全表对照、极端值及敏感性结果。[覆盖报告](COVERAGE.md)列出每个阈值和解释范围。
 
-地图展示所选方向的已收录估算量。每日占比分母为该日、该市、所选方向和范围内的记录之和。按自然日计算前一日差异，存在缺口或异常提示时暂停展示该差异。双城和年度城市对照使用全省 156 个方向都有值的日期。两城双向和的省内占比采用每条有向线路只计一次的全省合计。人口等指标采用同年有值城市的平均并列秩，计算 Spearman 相关。缺少变异或不足三市时不计算相关系数。
+地图展示所选方向的已收录估算量。每日占比分母为该日、该市、所选方向和范围内的记录之和。按自然日计算前一日差异，存在缺口或异常提示时暂停展示该差异。双城和年度城市对照仅用所选网络全部方向有值的日期，江苏要求 156 个，苏沪要求 182 个。两城占比为双向合计除以该网络全部方向总和，每个方向只计一次。人口等指标采用同年有值城市的平均并列秩，计算 Spearman 相关。缺少变异或不足三市时不计算相关系数。
 
-## 3. 三个可以复算的案例
+## 3. 四个可以复算的案例
+
+- [上海与苏州](SHANGHAI.md)的国庆出行变化按 91 对城市核验。运行 `node research/shanghai-tables.cjs --check` 可复核 8 天的双向人次、排名及第二名人次。以下三例沿用江苏省内范围。
 
 - **苏州与盐城。** 2025 年 1 月 25–27 日，苏州至盐城 984,356 人次，反向 96,610 人次。2 月 1–3 日分别为 132,961 和 849,036。正向占比按整个窗口的正向合计除以双向合计。两段均为周六至周一，前段包含一个调休工作日，后段在春节假期。按 78 对城市两个窗口的净差变化绝对值排序，苏盐最大。
 - **南京与扬州。** 2025 年 3 月的 10 个周末日与 21 个周一至周五分别求双向日均，前者高 43.13%。按周末与周中日均之差排序，这一对的绝对增量最大。
@@ -106,7 +125,9 @@ python tools/basemap.py ../atlas-sources/geography --download
 
 ## 4. 次日预测回测
 
-参考目标为某市某日流向省内其余 12 市的估算人次。每个城市分别训练。完整的目标日和第 1、2、3、7、14、21、28 个自然日滞后值是五种方法的共同入选条件。
+**苏沪 14 市**分别预测去往区域内其他 13 市的估算人次。按下述同一时间规则筛选，训练 357 天，选参 352 天，重拟合 709 天，检验 300 天。基础岭回归选中 1，节假日扩展选中 10。两者在 4,200 个城市日上的 WAPE 分别为 7.51% 和 6.58%。详见[苏沪回测](SHANGHAI.md)。
+
+**以下样本量和指标只对应江苏 13 市。** 参考目标为某市某日流向省内其余 12 市的估算人次。每个城市分别训练。完整的目标日和第 1、2、3、7、14、21、28 个自然日滞后值是五种方法的共同入选条件。
 
 | 阶段 | 规则 | 天数 |
 | --- | --- | ---: |
@@ -138,6 +159,8 @@ WAPE = 所有城市日绝对误差之和 ÷ 所有城市日参考估计之和。
 [研究设计、结果与敏感性](REGIONAL.md)记录了 15 个假期窗口与 14 条本地通报，按地区独立换算，2025 年留出检验。上述 `check_regional.py` 以原始长表复核网页中的聚合结果。地图与次日回测不使用铁路系数。
 
 ## 6. Running the checks in English
+
+For Shanghai, run `node tests/shanghai.cjs`, `node research/shanghai-tables.cjs --check` and `python research/delta_model.py`. With the pinned raw files in place, `python research/shanghai.py ../atlas-sources` checks both Shanghai binary slices and the cross-border JSON against the original. The two networks have separate targets, masks and fitted parameters. See [Shanghai](SHANGHAI.md#english).
 
 Run the shell blocks above from the project root. The first block checks the bundled data without downloading third-party inputs. The second block rebuilds Jiangsu flows and diagnostics from pinned Figshare v3 files. Use `check_display.py` to check the bundled files against the original Parquet through the daily query function. Run `python research/calibration.py ../atlas-sources` to reconstruct all 55 validation estimates and test a uniform 1.31 multiplier. For a complete daily XLSX comparison, `python research/full_check.py ../atlas-sources --download` retrieves another 1.83 GB in six archives. The alternative `crosscheck.py` requests only the central directories and 23 dates and uses a separate openpyxl parser. City statistics are curated separately with sources in `context.json`.
 

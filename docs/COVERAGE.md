@@ -1,5 +1,7 @@
 # 数据完整性与校准核查
 
+**本报告保留江苏 13 市原始口径。** 上海加入后的覆盖、缺口、外部对照与回测见[苏沪 14 市说明](SHANGHAI.md)和[两种范围逐日对照](network-coverage.csv)。
+
 [打开图谱中的覆盖表](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about) · [两页摘要 PDF](coverage.pdf) · [English summary](#english-summary) · [复现步骤](METHODS.md) · [机器可读结果](../web/data/audit.json)
 
 **图谱可以说明某一天已收录的城际出行方向和估算规模。它无法给出全部出行或独立旅客人数。** 以下核查把文件提取、日期覆盖、平台选择和模型校准分开。所有计数锁定 [DIMNet-CPC v3](https://doi.org/10.6084/m9.figshare.33154163.v3)。

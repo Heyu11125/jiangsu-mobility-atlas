@@ -3,14 +3,15 @@ const M=AtlasMath, $=id=>document.getElementById(id), $$=s=>[...document.querySe
 const GITHUB='https://github.com/Heyu11125/jiangsu-mobility-atlas';
 const DOI='https://doi.org/10.6084/m9.figshare.33154163.v3';
 const CREDIT='Xu, Zheng, Xu & Ma (2026) · DIMNet-CPC v3 · '+DOI+' · CC BY 4.0 · filtered and aggregated by Heyu11125';
-const CN='南京 无锡 徐州 常州 苏州 南通 连云港 淮安 盐城 扬州 镇江 泰州 宿迁'.split(' ');
-const EN="Nanjing Wuxi Xuzhou Changzhou Suzhou Nantong Lianyungang Huai'an Yancheng Yangzhou Zhenjiang Taizhou Suqian".split(' ');
+const CN='南京 无锡 徐州 常州 苏州 南通 连云港 淮安 盐城 扬州 镇江 泰州 宿迁 上海'.split(' ');
+const EN="Nanjing Wuxi Xuzhou Changzhou Suzhou Nantong Lianyungang Huai'an Yancheng Yangzhou Zhenjiang Taizhou Suqian Shanghai".split(' ');
 const years=['2025','2024','2023','2022','2021','2020'];
 const palette=['#4ce2d2','#ffb46d','#a59cff','#64b8ff','#ff8d96'];
-const defaults={view:'map',lang:'zh',theme:'dark',city:0,dir:'out',scope:'province',day:'20251001',
+const defaults={view:'map',lang:'zh',theme:'dark',city:0,dir:'out',scope:'province',net:'province',day:'20251001',
   selected:-1,speed:1,a:4,b:8,from:'20250125',to:'20250203',year:'2024',metric:'population',
   forecastCity:-1,month:'all',group:'all',method:'holiday',series:'suzhou',sample:'all'};
-const S={...defaults};
+const home={...defaults,net:'delta',scope:'delta',series:'shanghai',city:13,a:13,b:4,from:'20251001',to:'20251008'};
+const S={...home};
 const db={};
 let chartJobs=[],exportRows=null,mapTimer=null,paintId=0;
 const t=(zh,en)=>S.lang==='en'?en:zh;
@@ -21,7 +22,7 @@ const scale=v=>v==null?'—':fmt(v/(S.lang==='en'?1000:10000),S.lang==='en'?1:2)
 const unit=()=>t('万人次','k trips');
 const trips=v=>scale(v)+' '+unit();
 const way=()=>S.dir==='out'?t('流出','Outbound'):t('流入','Inbound');
-const city=i=>i<13?t(CN[i],EN[i]):(db.names?.[i-13]?.[S.lang==='en'?1:0]??'').replace(/市$/,'');
+const city=i=>i<14?t(CN[i],EN[i]):(db.names?.[M.uiId(i)-13]?.[S.lang==='en'?1:0]??'').replace(/市$/,'');
 const pad=n=>String(n).padStart(2,'0');
 const week=d=>t('周'+'日一二三四五六'[M.weekday(d)],['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][M.weekday(d)]);
 const tinyDate=d=>d.slice(4,6)+'/'+d.slice(6);
@@ -63,7 +64,33 @@ function control(id,k,label,cls='quiet',n=19) {
 function select(id,label,options,current,cls='') {
   return `<label class="pick ${cls}"><span class="sr">${label}</span><select id="${id}" aria-label="${label}">${options.map(([k,v])=>`<option value="${k}" ${String(k)===String(current)?'selected':''}>${clean(v)}</option>`).join('')}</select>${icon('down',16)}</label>`;
 }
-const cities=()=>CN.map((c,i)=>[i,city(i)]);
+const cities=(n=14)=>CN.slice(0,n).map((_,i)=>[i,city(i)]);
+const isRegional=(scope=S.scope)=>scope==='delta'||scope==='province';
+const combined=()=>S.net==='delta';
+const active=()=>combined()?db.delta:db.data;
+const networkName=(net=S.net)=>net==='delta'?t('苏沪 14 市','Jiangsu + Shanghai'):t('江苏 13 市','Jiangsu only');
+const networkOptions=()=>[['delta',networkName('delta')],['province',networkName('province')]];
+const networkToggle=()=>buttons('network',networkOptions(),S.net);
+function setNetwork(net) {
+  S.net=net;S.scope=net;S.selected=-1;
+  if(net==='delta')S.series='shanghai';
+  else if(S.series==='shanghai')S.series='suzhou';
+  if(net==='province'){
+    if(S.city===13)S.city=4;
+    if(S.a===13)S.a=S.b===4?0:4;
+    if(S.b===13)S.b=S.a===4?0:4;
+    if(S.forecastCity===13)S.forecastCity=-1;
+  }
+}
+function wireNetwork(){
+  if(!$('network'))return;
+  $('network').onclick=e=>{
+    const net=e.target.closest('button')?.dataset.value;
+    if(!net||net===S.net)return;
+    setNetwork(net);render();remember(true);
+    $('network')?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  };
+}
 const byYear=(y,id='year')=>select(id,t('年份','Year'),years.map(v=>[v,v+t(' 年','')]),y);
 function buttons(key,options,chosen) {
   return `<div class="seg" id="${key}">${options.map(([v,label])=>`<button type="button" data-value="${v}" aria-pressed="${v===chosen}">${label}</button>`).join('')}</div>`;
@@ -117,22 +144,33 @@ async function asset(path,binary=false) {
 }
 function readHash(){
   const params=new URLSearchParams(location.hash.slice(1));
-  const state={...defaults};
+  const state={...([...params.keys()].every(k=>['lang','theme'].includes(k))?home:defaults)};
   const allowed={
-    view:['map','pair','cities','forecast','local','about'],series:['suzhou','jiangsu'],sample:['all','matched'],lang:['zh','en'],theme:['dark','light'],
-    dir:['out','in'],scope:['province','outside','all'], year:years,
+    view:['map','pair','cities','forecast','local','about'],series:['suzhou','jiangsu','shanghai'],sample:['all','matched'],lang:['zh','en'],theme:['dark','light'],
+    dir:['out','in'],scope:['delta','province','outside','all'],net:['delta','province'], year:years,
     metric:['population','gdp','passengers','roadKm','expresswayKm'],method:M.methods,
     month:['all',...Array.from({length:12},(_,i)=>pad(i+1))],
     group:['all','regular','holiday','work','shoulder']
   };
   for(const [k,list] of Object.entries(allowed)) if(list.includes(params.get(k))) state[k]=params.get(k);
-  for(const [k,min,max] of [['city',0,12],['a',0,12],['b',0,12],['selected',-1,365],['forecastCity',-1,12]]) {
+  for(const [k,min,max] of [['city',0,13],['a',0,13],['b',0,13],['selected',-1,365],['forecastCity',-1,13]]) {
     if(!params.has(k))continue;
     const n=+params.get(k);if(Number.isInteger(n)&&n>=min&&n<=max)state[k]=n;
   }
   for(const k of ['day','from','to'])if(params.has(k)&&M.isDay(params.get(k))) state[k]=params.get(k);
   if(state.from>state.to) [state.from,state.to]=[state.to,state.from];
-  if(state.a===state.b)state.b=(state.a+1)%13;
+  // Earlier shared URLs use source IDs 13 for Beijing and 85 for Shanghai.
+  if(!isRegional(state.scope))state.selected=M.uiId(state.selected);
+  if(state.scope==='delta'||state.series==='shanghai'||[state.city,state.a,state.b,state.forecastCity].includes(13))state.net='delta';
+  if(state.city===13&&state.scope==='outside')state.scope='all';
+  if(isRegional(state.scope))state.scope=state.net;
+  if(state.net==='delta'&&!params.has('series'))state.series='shanghai';
+  if(state.net==='delta'&&!params.has('a')&&!params.has('b')){
+    state.a=13;state.b=4;
+    if(!params.has('from')&&!params.has('to')){state.from=home.from;state.to=home.to;}
+  }
+  if(state.a===state.b)state.b=(state.a+1)%(state.net==='delta'?14:13);
+  if(isRegional(state.scope)&&state.selected>=(state.net==='delta'?14:13))state.selected=-1;
   if(state.selected===state.city)state.selected=-1;
   Object.assign(S,state);
 }
@@ -142,8 +180,8 @@ function hashFor(){
     cities:['city','year','metric'],forecast:['forecastCity','month','group','method'],local:['series','sample'],about:[]
   };
   const p=new URLSearchParams({view:S.view});
-  for(const k of ['lang','theme',...keys[S.view]]) {
-    if(S[k]!==defaults[k]||keys[S.view].includes(k)&&k!=='selected') p.set(k,S[k]);
+  for(const k of ['lang','theme','net',...keys[S.view]]) {
+    if(S[k]!==defaults[k]||keys[S.view].includes(k)&&k!=='selected') p.set(k,k==='selected'&&!isRegional()?M.uiId(S[k]):S[k]);
   }
   return '#'+p;
 }

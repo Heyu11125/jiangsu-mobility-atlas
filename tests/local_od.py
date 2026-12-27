@@ -40,6 +40,24 @@ class TestAudit(unittest.TestCase):
             with self.assertRaises((ValueError, csv.Error)):
                 read(bad)
 
+    def test_shanghai_scope(self):
+        full = [None if k % 14 == 0 else k for k in range(169)]
+        cross = list(range(100, 126))
+        joint = od.combined_flows({"20240101": full, "20240102": full},
+                                  {"20240101": cross, "20240102": [100, None]+cross[2:]})
+        self.assertEqual(len(joint["20240101"]), 196)
+        stream = io.StringIO(HEADER+"2024-01-01,南京市,上海市,120\n2024-01-01,上海市,南京市,200\n"
+                            "2024-01-02,上海市,南京市,1\n2024-01-02,无锡市,南京市,8\n")
+        groups = od.read_rows(stream, joint, FLAGS, True)
+        self.assertEqual(groups[A, "上海市"]["rows"], [("2024-01-01", 100, 120)])
+        self.assertEqual(groups["上海市", A]["rows"], [("2024-01-01", 101, 200)])
+        self.assertEqual(groups["上海市", A]["excluded"][0]["reason"], "link_absent")
+        self.assertEqual(groups[B, A]["excluded"][0]["reason"], "partial_network")
+        with self.assertRaises(ValueError):
+            od.combined_flows({"20240101": full}, {})
+        with self.assertRaises(ValueError):
+            od.read_rows(io.StringIO(HEADER+"2024-01-01,上海市,上海市,0\n"), joint, FLAGS, True)
+
     def test_separate_directions(self):
         full = [None if k % 14 == 0 else k for k in range(169)]
         partial = full.copy()

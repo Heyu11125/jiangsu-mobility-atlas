@@ -125,6 +125,8 @@ def main(root, years, workers, download):
     # Check this observation explicitly, without relaxing the 366-unit match.
     huyanghe = names["胡杨河市"]
     assert huyanghe >= 366
+    sh = names["上海市"]
+    assert 13 <= sh < 366
     db.execute("create table ids (label varchar primary key, id bigint)")
     db.executemany("insert into ids values (?,?)",list(names.items()))
     invalid=db.execute("""select count(*) from od where "Origin" is null or "Destination" is null
@@ -152,7 +154,7 @@ def main(root, years, workers, download):
             dates, starts=np.unique(raw["d"],return_index=True)
             assert list(dates)==sorted(index)
             runs = dict(zip(dates,np.split(raw["code"],starts[1:]),strict=True))
-            source=common=js=skipped=retained_extra=0
+            source=common=js=skipped=retained_extra=sh_js=sh_other=0
             for pos in range(0,len(dates),24):
                 tasks=[(archive,int(d),index[d],dict(names)) for d in dates[pos:pos+24]]
                 for d,arr in pool.map(daily,tasks):
@@ -160,6 +162,9 @@ def main(root, years, workers, download):
                     a,b=values>>41,(values>>32)&511
                     known=(a<366)&(b<366)
                     keep=known&(a!=b)&((a<13)|(b<13))
+                    shanghai=known&(a!=b)&((a==sh)|(b==sh))
+                    sh_js+=int((shanghai&keep).sum())
+                    sh_other+=int((shanghai&~keep).sum())
                     ordered_values=np.sort(values[known])
                     i,j=arr>>41,(arr>>32)&511
                     inside=(i<366)&(j<366)
@@ -174,8 +179,8 @@ def main(root, years, workers, download):
                     js+=int(keep.sum())
                 if pos and pos%96==0:
                     print(year,min(pos+24,len(dates)),"days verified",flush=True)
-            result=(len(index),source,common,skipped,retained_extra,js)
-            print("year, days, Parquet, XLSX, only Parquet, XLSX unlisted, Jiangsu:",year,*result,flush=True)
+            result=(len(index),source,common,skipped,retained_extra,js,sh_js,sh_other)
+            print("year, days, Parquet, XLSX, only Parquet, XLSX unlisted, Jiangsu, SH–JS (overlap), other SH:",year,*result,flush=True)
             results.append(result)
             del runs,raw
     db.close()
@@ -183,6 +188,7 @@ def main(root, years, workers, download):
     if set(years)==set(MANIFEST):
         assert sums[0]==2043 and sums[1]==102212973 and sums[5]==10081559
         assert sums[4]==2525 and sums[2]-sums[4]==100983975
+        assert sums[6:]==(53059,1350912) and sums[5]+sums[7]==11432471
     print("Totals:",sums)
 
 

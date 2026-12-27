@@ -1,4 +1,4 @@
-"""One-day retrospective prediction of intraprovincial departures, Jiangsu.
+"""One-day retrospective prediction of intercity departures. Default input: Jiangsu.
 
 Input: the daily JSON matrix or an equivalent UTF-8 city-pair CSV or ZIP.
 JSON rows/columns follow 320100,320200,...,321300. No network needed.
@@ -89,16 +89,16 @@ def design(values, start_year, end_year):
         lagged = np.stack([values[d] for d in prior], axis=1)
         weekly_median = np.median(lagged[:, -4:], axis=1)
         fields = np.column_stack([lagged, weekly_median])
-        x.append(np.column_stack([np.log(fields), np.tile(calendar(day), (13, 1))]))
+        x.append(np.column_stack([np.log(fields), np.tile(calendar(day), (len(lagged), 1))]))
         dates.append(day.strftime("%Y%m%d"))
         y.append(values[day])
     return dates, np.stack(x), np.stack(y), skipped
 
 
 def predict(x, y, new_x, alpha):
-    """13 independent fits. Standardize with train-only statistics; unpenalized intercept."""
+    """Independent city fits. Standardize with train-only statistics; unpenalized intercept."""
     out = np.empty(new_x.shape[:2])
-    for j in range(13):
+    for j in range(y.shape[1]):
         a, b = x[:, j, :], np.log(y[:, j])
         mu, sd = a.mean(axis=0), a.std(axis=0)
         sd[sd < 1e-9] = 1
@@ -119,7 +119,23 @@ def score(y, predictions):
     return result
 
 
-def run(values):
+def sensitivity(nat, base, model):
+    """Remove test cases whose target or input dates touch a national alert."""
+    alerts = {date.fromisoformat(d) for d in [*nat["low"],*nat["thin"]]}
+    selected = []
+    for i,key in enumerate(base["dates"]):
+        day = date.fromisoformat(key)
+        if all(day-timedelta(days=lag) not in alerts for lag in [0,*base["lags"]]):
+            selected.append(i)
+    ref = np.array(base["actual"])[selected]
+    tests = {"n":len(selected)}
+    for k in ("yesterday","week","median","ridge","holiday"):
+        diff = np.abs(ref-np.array((base if k in base else model)[k])[selected])
+        tests[k] = round(float(diff.sum()/ref.sum()),8)
+    return tests
+
+
+def run(values, cities=CITIES):
     # 2023 dates may use December 2022 for lag construction only.
     _, train_x, train_y, _ = design(values, 2023, 2023)
     _, valid_x, valid_y, _ = design(values, 2024, 2024)
@@ -142,14 +158,15 @@ def run(values):
         "median": np.median(references, axis=1),
         "ridge": predict(x, y, future_x, alpha),
     }
+    assert len(cities) == actual.shape[1]
     return {
-        "cities": CITIES,
+        "cities": list(cities),
         "dates": dates,
         "actual": actual.astype(int).tolist(),
         **{k: v.tolist() for k, v in predictions.items()},
         "metrics": score(actual, predictions),
         "byCity": [score(actual[:, i], {k: v[:, i] for k, v in predictions.items()})
-                   for i in range(13)],
+                   for i in range(len(cities))],
         "alpha": alpha,
         "validation": validation,
         "nTrain": len(y),

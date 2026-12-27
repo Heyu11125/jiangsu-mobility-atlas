@@ -123,20 +123,8 @@ def audit_routes(db, source):
     """).fetchone())
     return counts, limits, flags
 def sensitivity(nat):
-    base = read("hindcast.json")
-    model = read("calendar.json")
-    alerts = {date.fromisoformat(d) for d in [*nat["low"],*nat["thin"]]}
-    selected = []
-    for i,key in enumerate(base["dates"]):
-        day = date.fromisoformat(key)
-        if all(day-timedelta(days=lag) not in alerts for lag in [0,*base["lags"]]):
-            selected.append(i)
-    ref = np.array(base["actual"])[selected]
-    tests = {"n":len(selected)}
-    for k in ("yesterday","week","median","ridge","holiday"):
-        diff = np.abs(ref-np.array((base if k in base else model)[k])[selected])
-        tests[k] = round(float(diff.sum()/ref.sum()),8)
-    return tests
+    from hindcast import sensitivity as evaluate_sensitivity
+    return evaluate_sensitivity(nat, read("hindcast.json"), read("calendar.json"))
 
 
 def local_calendar():

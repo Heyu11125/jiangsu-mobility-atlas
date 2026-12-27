@@ -15,6 +15,9 @@ Zhibang Xu, Hua Zheng, Gang Xu & Jinfeng Ma (2026). [Daily Intercity Mobility Ne
 
 ## 其他资料
 
+- 上海年度资料单列在 [municipality.json](../web/data/municipality.json)。2020–2024 年取《上海统计年鉴 2025》的[年末常住人口](https://tjj.sh.gov.cn/tjnj/2025tjnj/C02/C0201B.htm)和[当年价地区生产总值](https://tjj.sh.gov.cn/tjnj/2025tjnj/C03/C0301B.htm)历史序列。2025 年分别取[统计公报](https://tjj.sh.gov.cn/tjgb/20260330/e0772941e8e041eaaad2df850b44ef98.html)和[年度经济运行情况](https://tjj.sh.gov.cn/tjxw/20260120/d3f4918a77484c77bed173db6aaef33c.html)。各地发布与修订时间不完全相同。
+- 上海公路通车里程和高速公路里程取 [2023 年鉴表 15.1](https://tjj.sh.gov.cn/tjnj/2023tjnj/C1501.htm)及 [2025 年鉴表 15.1](https://tjj.sh.gov.cn/tjnj/2025tjnj/C1501.htm)。[表 15.3](https://tjj.sh.gov.cn/tjnj/2025tjnj/C15/C1503B.htm)列上海跨省市公路旅客发送量，单列为背景，不替代江苏公路客运量。2025 年未核实的交通指标留空。
+- 2024 年沪苏铁路日均双向到发量取[《2024 年上海市综合交通发展分析报告》报道](https://export.shobserver.com/baijiahao/html/890550.html)。只用作年度量级参照。铁路与图谱的日期覆盖和方式范围不同。详见[苏沪说明](SHANGHAI.md)。
 - 年度指标随 [context.json](../web/data/context.json) 按年记录单位、网址和范围差异。包括江苏省统计局年鉴、统计公报和市级公报等。2025 年部分条目使用转载来源，无法确认的字段保留为空。详见图谱「城市对照」。
 - 放假和调休信息依据国务院办公厅的 [2023 年安排](https://app.www.gov.cn/govdata/gov/202212/08/495070/article.html)、[2024 年安排](https://app.www.gov.cn/govdata/gov/202310/25/508678/article.html)和 [2025 年安排](https://www.gov.cn/zhengce/zhengceku/202411/content_6986383.htm)整理。日期与原文网址见 [holidays.json](../research/holidays.json)。
 - 区域示意图取自 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 公有领域矢量数据。使用 1:10m 行政区、河湖与道路图层，经本项目裁剪、简化与坐标转换。图谱表示城市间联系方向，不描述真实旅行路线，不宜用于测量或导航。

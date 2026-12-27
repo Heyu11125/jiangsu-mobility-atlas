@@ -12,7 +12,7 @@ const assets={};
 for(const p of fs.readdirSync(path.join(root,'data')).sort()){
   if(p.endsWith('.json'))assets[p]=get('data/'+p).toString('base64');
 }
-for(let k=0;k<26;k++){
+for(let k=0;k<28;k++){
   const name='outside/'+String(k).padStart(2,'0')+'.bin';
   assets[name]=get('data/'+name).toString('base64');
 }
@@ -26,7 +26,7 @@ html=html.replace(/<script src="\.\/[a-z]+\.js" defer><\/script>\s*/g,'')
   .replace('./mark.svg','data:image/svg+xml;base64,'+get('mark.svg').toString('base64'))
   .replace(/<link rel="stylesheet" href="\.\/atlas\.css">/,()=>'<style>\n'+text('atlas.css')+'\n</style>')
   .replace('</body>',()=>all+'\n</body>');
-if(Object.keys(assets).length!==35||scripts.length!==9||html.includes('src="./'))throw Error('Review the list of assets');
+if(Object.keys(assets).length!==40||scripts.length!==9||html.includes('src="./'))throw Error('Review the list of assets');
 fs.mkdirSync(path.dirname(target),{recursive:true});
 fs.writeFileSync(target,html);
 console.log(Object.keys(assets).length,'data assets,',scripts.length,'scripts,',Buffer.byteLength(html),'bytes');

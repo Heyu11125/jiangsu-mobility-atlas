@@ -49,7 +49,7 @@ function mapView(){
       <div id="attribution">Natural Earth <span>·</span> ${t('线路示意','Schematic')}</div>
     </div>
     <div id="scopebar">
-      ${buttons('scope',[['province',t('省内流向','Jiangsu')],['outside',t('跨省往来','Cross-province')],['all',t('名录合计','Combined')]],S.scope)}
+      ${buttons('scope',[['delta',t('苏沪 14 市','JS + SH')],['province',t('江苏 13 市','Jiangsu')],['outside',t('跨省','External')],['all',t('名录合计','All listed')]],S.scope)}
     </div>
     <div id="maptools">
       ${control('expand','expand',t('全屏地图','Expand map'))}
@@ -91,13 +91,15 @@ function mapView(){
     </div>
   </section>`;
   $('atlas').dataset.direction=S.dir;
+  $('scope').querySelector('[data-value="outside"]').hidden=S.city===13;
   connect('city',v=>changeMap({city:+v}));
   $('direction').onclick=e=>{const b=e.target.closest('button');if(b)changeMap({dir:b.dataset.value});};
   $('scope').onclick=e=>{const b=e.target.closest('button');if(b)changeMap({scope:b.dataset.value});};
   $('pairlink').onclick=()=>{
     const r=mapRecord?.list.find(x=>x.j===S.selected)??mapRecord?.list[0];
     if(!r)return;
-    if(r.j>=13){allRanks();return;}
+    if(r.j>=14){allRanks();return;}
+    if(r.j===13||S.city===13)setNetwork('delta');
     const ymd=S.day.slice(0,6);
     Object.assign(S,{a:S.dir==='out'?S.city:r.j,b:S.dir==='out'?r.j:S.city,
       from:ymd+'01',to:M.key(Date.UTC(+ymd.slice(0,4),+ymd.slice(4),0))});
@@ -151,7 +153,16 @@ function resetMap(paint=true){
   if(paint)redrawMap();
 }
 function changeMap(update) {
-  stopPlayer();noTip();S.selected=-1;Object.assign(S,update);remember();
+  stopPlayer();noTip();S.selected=-1;Object.assign(S,update);
+  if(update.scope==='province')setNetwork('province');
+  else if(S.city===13){
+    S.net='delta';
+    if(S.scope==='province')S.scope='delta';
+    if(S.scope==='outside')S.scope='all';
+  }else if(isRegional())S.net=S.scope;
+  if(S.net==='delta'&&(update.scope==='delta'||S.city===13))S.series='shanghai';
+  $('scope').querySelector('[data-value="outside"]').hidden=S.city===13;
+  remember();
   $('city').value=S.city;
   $('atlas').dataset.direction=S.dir;
   for(const [id,k] of [['direction','dir'],['scope','scope']]){
@@ -187,7 +198,7 @@ async function loadMap(){
   const req=++mapLock;
   const {city:i,dir,scope}=S;
   const year=S.day.slice(0,4);
-  const external=scope!=='province';
+  const external=!isRegional(scope);
   $('atlas').classList.toggle('external',external);
   $('atlas').classList.toggle('waiting',external);
   $('loading').hidden=!external;
@@ -203,8 +214,8 @@ async function loadMap(){
     const extra=external?await outsideFor(i,dir):null;
     if(!valid())return;
     const priorDay=M.offset(year+'0101',-1);
-    mapSeries=db.data.byYear[year].map(d=>({d,flag:dailyFlag(d),...M.daily(db.data,d,i,dir,scope,extra)}));
-    mapSeries.prior=db.data.count[priorDay]?{d:priorDay,flag:dailyFlag(priorDay),...M.daily(db.data,priorDay,i,dir,scope,extra)}:null;
+    mapSeries=db.data.byYear[year].map(d=>({d,flag:dailyFlag(d),...M.mapDaily(db.data,db.delta,d,i,dir,scope,extra)}));
+    mapSeries.prior=db.data.count[priorDay]?{d:priorDay,flag:dailyFlag(priorDay),...M.mapDaily(db.data,db.delta,priorDay,i,dir,scope,extra)}:null;
     $('loading').hidden=true;$('atlas').classList.remove('waiting');
     $('play').disabled=false;
     updateMap();remember();
@@ -223,14 +234,15 @@ function updateMap(){
   const priorDate=M.offset(d,-1);
   const prev=d===y0?mapSeries.prior:mapSeries.find(x=>x.d===priorDate);
   const flag=dailyFlag(d);
-  const ex=S.scope!=='province', out=S.dir==='out', scope=t({province:'省内跨市',all:'名录内',outside:'跨省'}[S.scope],
-    {province:'In Jiangsu',outside:'Cross-province',all:'Combined'}[S.scope]);
-  const incomplete=r.total!=null && S.scope!=='outside' && r.local<12;
+  const ex=!isRegional(), out=S.dir==='out', scope=t({delta:'苏沪跨市',province:'省内跨市',all:'名录内',outside:'跨省'}[S.scope],
+    {delta:'JS + SH',province:'In Jiangsu',outside:'External',all:'All listed'}[S.scope]);
+  const expected=S.scope==='delta'||S.city===13?13:12;
+  const incomplete=r.total!=null && S.scope!=='outside' && r.local<expected;
   if(!r.list.some(x=>x.j===S.selected))S.selected=-1;
-  const delta=prev?.total>0&&!prev.flag&&!flag&&r.total!==null&&!incomplete&&(S.scope==='outside'||prev.local===12)?r.total/prev.total-1:null;
-  const warn=flag?flagText(d,flag):
-    !r.list.length?t('该方向无收录线路','No recorded routes in this direction'):
-    incomplete?t('省内仅收录 '+r.local+' / 12 条线路','Only '+r.local+' of 12 local routes recorded'):'';
+  const delta=prev?.total>0&&!prev.flag&&!flag&&r.total!==null&&!incomplete&&(S.scope==='outside'||prev.local===expected)?r.total/prev.total-1:null;
+  const warn=!r.list.length&&flag!=='missing'?t(city(S.city)+way()+'缺失',city(S.city)+' · '+way()+' missing'):
+    flag?flagText(d,flag):
+    incomplete?t('区域内仅收录 '+r.local+' / '+expected+' 条线路','Only '+r.local+' of '+expected+' regional routes recorded'):'';
   const note=warn?`<strong class="warn">${warn}</strong>`:
     delta===null?t('前一日无可比数据','Prior day unavailable'):
     `${t('较前一日','vs prior day')} <b class="${delta<0?'negative':'positive'}">${delta>0?'+':''}${pct(delta)}</b>`;
@@ -242,7 +254,7 @@ function updateMap(){
   $('ranktitle').textContent=out?t('目的地排行','Destinations'):t('来源地排行','Origins');
   $('seeall').textContent=t('已收录 '+r.known+' 个','View '+r.known);
   $('seeall').disabled=!r.known;
-  $('ranklist').innerHTML=r.list.length?r.list.slice(0,ex?20:12).map((x,k)=>`
+  $('ranklist').innerHTML=r.list.length?r.list.slice(0,ex?20:expected).map((x,k)=>`
     <button class="rank" data-city="${x.j}" aria-pressed="${S.selected===x.j}" title="${clean(city(x.j))} · ${fmt(x.v)} ${t('人次','trips')}">
       <span class="rankno">${pad(k+1)}</span><span class="rankname">${clean(city(x.j))}</span>
       <span class="rankbar"><i style="width:${100*x.v/(r.list[0].v||1)}%"></i></span><b>${pct(x.share)}</b>
@@ -266,16 +278,16 @@ function updateMap(){
   $('seek').setAttribute('aria-valuetext',M.iso(d)+' '+(r.total===null?t('缺失','Missing'):trips(r.total)));
   $('export').disabled=!r.list.length;
   exportRows=()=>download('Jiangsu_'+EN[S.city]+'_'+d+'_'+S.dir+'_'+S.scope,[
-    ['date','origin','destination','estimated_trips','share_of_selected_scope','scope','observed_routes','jiangsu_directions','date_flag','route_extreme','source'],
-    ...r.list.map(x=>[M.iso(d),city(out?S.city:x.j),city(out?x.j:S.city),x.v,x.share==null?null:+x.share.toFixed(8),S.scope==='all'?'combined_lookup':S.scope,r.known,db.data.count[d],flag,
-      +db.audit.extremes.some(([day,i,j])=>day===d&&i===(out?S.city:x.j)&&j===(out?x.j:S.city)),CREDIT])
+    ['date','origin','destination','estimated_trips','share_of_selected_scope','scope','observed_routes','jiangsu_directions','jiangsu_shanghai_directions','date_flag','route_extreme','source'],
+    ...r.list.map(x=>[M.iso(d),city(out?S.city:x.j),city(out?x.j:S.city),x.v,x.share==null?null:+x.share.toFixed(8),S.scope==='all'?'combined_lookup':S.scope,r.known,db.data.count[d],db.delta.count[d],flag,
+      +isExtremeRoute(d,out?S.city:x.j,out?x.j:S.city),CREDIT])
   ]);
   redrawMap();
 }
 function pairLink(){
   const r=mapRecord?.list.find(x=>x.j===S.selected)??mapRecord?.list[0];
   $('pairlink').disabled=!r;
-  $('pairlink').innerHTML=r&&r.j<13?
+  $('pairlink').innerHTML=r&&r.j<14?
     icon('pair',18)+t(city(S.city)+'与'+city(r.j)+' · 双城分析','Compare with '+city(r.j)):
     icon('grid',17)+t('查看线路明细','View all routes');
 }
@@ -382,7 +394,7 @@ function drawSpark(){
     <path d="M${knobX} 0V${h}" stroke="var(--marker)" stroke-width="1.8"/><circle cx="${knobX}" cy="${knobY}" r="4.6" stroke="var(--surface)" stroke-width="1.8" fill="var(--marker)"/>`;
 }
 function zoom(factor,x,y){
-  if(S.scope!=='province')return;
+  if(!isRegional())return;
   const f=frame(),newZ=cap(camera.z*factor,.8,3.65),ratio=newZ/camera.z;
   camera.x=camera.x*ratio+((x??f.cx)-f.cx)*(1-ratio);
   camera.y=camera.y*ratio+((y??f.cy)-f.cy)*(1-ratio);
@@ -428,7 +440,7 @@ function bindPlane(){
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       if(!drag.moved&&Math.hypot(dx,dy)<5)return;
       drag.moved=true;
-      if(S.scope==='province'){
+      if(isRegional()){
         camera.x=drag.a+dx;camera.y=drag.b+dy;limitCamera();
       }
       return;
@@ -451,7 +463,7 @@ function bindPlane(){
   plane.onpointerup=plane.onpointercancel=plane.onlostpointercapture=end;
   plane.onpointerleave=noTip;
   plane.onwheel=e=>{
-    if(S.scope!=='province'||e.ctrlKey||mobileMap()&&!mapExpanded)return;
+    if(!isRegional()||e.ctrlKey||mobileMap()&&!mapExpanded)return;
     e.preventDefault(); const r=plane.getBoundingClientRect();
     zoom(Math.exp(-e.deltaY*.0014),e.clientX-r.left,e.clientY-r.top);
   };
@@ -461,7 +473,7 @@ function bindPlane(){
       if(['Enter',' '].includes(e.key)&&which(e.target)){e.preventDefault();choose(which(e.target));}
       return;
     }
-    if(S.scope!=='province')return;
+    if(!isRegional())return;
     const delta={ArrowUp:[0,42],ArrowDown:[0,-42],ArrowLeft:[42,0],ArrowRight:[-42,0]}[e.key];
     if(delta){camera.x+=delta[0];camera.y+=delta[1];limitCamera();}
     else if(e.key==='Home')resetMap();

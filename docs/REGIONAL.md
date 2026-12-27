@@ -1,5 +1,7 @@
 # 江苏本地客流核验
 
+本文分析苏州全市和江苏全省的假期铁路通报。上海与江苏之间的全年铁路到发另见[上海说明](SHANGHAI.md)和[沪苏往来页](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=local&net=delta&series=shanghai)，不并入下列训练或检验样本。
+
 [苏州到发](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=local&series=suzhou&sample=all) · [全省发送](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=local&series=jiangsu&sample=matched) · [两页摘要](regional.pdf) · [14 条明细 CSV](rail-check.csv) · [逐条来源和排除理由](../research/regional-sources.json) · [English](#english)
 
 **目前不能估计江苏全部跨城出行漏了多少。** 公开的铁路到发数据让我们有机会检验图谱与假期铁路客流的关系。铁路不覆盖自驾，同市跨站、换乘还可能产生铁路记录。下文的换算比只用来估计特定范围的铁路量级。原图继续显示 [DIMNet-CPC v3](https://doi.org/10.6084/m9.figshare.33154163.v3) 已发布的估算值。

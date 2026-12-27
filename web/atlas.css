@@ -377,7 +377,7 @@ input[type=date]:not(#day){background:var(--field);border:1px solid var(--rule);
 .filterset{gap:7px}
 .filterset .quiet{background:var(--field)}
 .stories,.twocol,.aboutgrid,.misses,.stats{display:grid;gap:18px;min-width:0}
-.stories{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stories{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stories button{text-align:left;border-radius:14px;border:1px solid var(--border);background:var(--surface);padding:18px 22px;display:grid;gap:4px;justify-content:stretch}
 .stories span,.stats span,.misses span{color:var(--mid);font-size:.9rem}
 .stories b{font-size:1.1rem}
@@ -407,10 +407,10 @@ input[type=date]:not(#day){background:var(--field);border:1px solid var(--rule);
 .plot{height:clamp(226px,20vw,310px);cursor:crosshair;touch-action:pan-y;overflow:hidden;position:relative;margin-top:8px}
 .plot svg{display:block}
 .matrixwrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;padding:2px}
-.matrix{display:grid;grid-template-columns:46px repeat(13,1fr);gap:3px;min-width:367px;width:100%;max-width:560px;margin:auto}
+.matrix{display:grid;grid-template-columns:46px repeat(var(--size,13),1fr);gap:3px;min-width:367px;width:100%;max-width:560px;margin:auto}
 .matrix i{font-style:normal;align-self:center;font-size:.8125rem;color:var(--mid);text-align:center;white-space:nowrap}
-.matrix i:nth-child(-n+14){writing-mode:vertical-rl;justify-self:center;letter-spacing:1px;height:48px}
-:lang(en) .matrix i:nth-child(-n+14){writing-mode:horizontal-tb;letter-spacing:0;height:28px;font-size:.75rem}
+.matrix i.col{writing-mode:vertical-rl;justify-self:center;letter-spacing:1px;height:48px}
+:lang(en) .matrix i.col{writing-mode:horizontal-tb;letter-spacing:0;height:28px;font-size:.75rem}
 .matrix i.highlight{color:var(--aqua);font-weight:700}
 .matrix button,.matrix .self{position:relative;aspect-ratio:1;background:var(--field);border-radius:4px;min-width:0}
 .matrix .self{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--border) 5px 6px)}
@@ -495,7 +495,7 @@ details.refs p,details>p,.prose p,.prose li{color:var(--mid);line-height:1.8;mar
   .stats span,.stats small,.keys span{font-size:.8rem}
   .stats b{font-size:1.06rem;white-space:normal}
   .matrixwrap{margin-inline:-6px}
-  .matrix{gap:2px;min-width:345px;grid-template-columns:42px repeat(13,1fr)}
+  .matrix{gap:2px;min-width:345px;grid-template-columns:42px repeat(var(--size,13),1fr)}
   .misses{grid-template-columns:100%;gap:10px}
   .plot,.pairgrid .plot,.forecastgrid .plot{height:220px}
   .filterset{width:100%;min-width:0}
@@ -516,10 +516,10 @@ details.refs p,details>p,.prose p,.prose li{color:var(--mid);line-height:1.8;mar
   #dialogbody th,#dialogbody td{padding-inline:7px}
 }
 @media(max-width:440px){
-  .matrix{min-width:0;grid-template-columns:38px repeat(13,minmax(0,1fr));gap:2px}
+  .matrix{min-width:0;grid-template-columns:38px repeat(var(--size,13),minmax(0,1fr));gap:2px}
   .matrix button{min-height:20px;aspect-ratio:auto}
   .matrix i{font-size:.75rem}
-  :lang(en) .matrix i:nth-child(-n+14){writing-mode:vertical-rl;height:34px}
+  :lang(en) .matrix i.col{writing-mode:vertical-rl;height:34px}
   :lang(en) .stories button{overflow-wrap:anywhere}
   .stats small{display:block}
   .keys{gap:6px 12px}
@@ -661,4 +661,26 @@ details.refs p,details>p,.prose p,.prose li{color:var(--mid);line-height:1.8;mar
 @media(max-width:395px){
   .rail-grid>.sheet,.rail-sources,.rail-info{padding:14px}
   #rail-sample button{font-size:.84rem;padding:8px}
+}
+
+/* Two networks and four map scopes. Keep controls clear of the zoom buttons. */
+#network button {padding:10px 14px}
+#scope button[hidden]{display:none}
+#scope button{padding-inline:clamp(8px,1.12vw,17px)}
+@media(max-width:920px){
+  .stories{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #scope button{padding-inline:9px}
+}
+@media(max-width:625px){
+  #network,#rail-series{flex:1 0 100%;width:100%}
+  #network button,#rail-series button{flex:1}
+  #scope button,:lang(en) #scope button{font-size:clamp(12px,3.47vw,14px);padding-inline:clamp(5px,1.85vw,10px)}
+  #scope{max-width:calc(100vw - 2 * var(--gutter) - 45px)}
+  #rail-series button{padding-inline:6px}
+  .filters #modelCity{width:100%}
+}
+@media(max-width:365px){
+  #scope button,:lang(en) #scope button{font-size:12px;padding-inline:4px}
+  #network button{font-size:.875rem;padding-inline:8px}
+  #rail-series button{font-size:.81rem;padding-inline:4px}
 }

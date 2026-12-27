@@ -108,14 +108,71 @@ function railEvidence(z,su){
     </details>
   </section>`;
 }
+
+const railChoice=()=>buttons('rail-series',[
+  ['shanghai',t('沪苏往来','SH–JS')],['suzhou',t('苏州到发','Suzhou')],['jiangsu',t('江苏发送','Jiangsu')]
+],S.series);
+function railSwitch(){
+  for(const b of $$('#rail-series button'))b.onclick=()=>{
+    S.series=b.dataset.value;
+    rerender(regionalView);
+    $('rail-series').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  };
+}
+function shanghaiYear(links,year='2024'){
+  const days=Object.entries(links).filter(([d,v])=>d.startsWith(year)&&v.every(Number.isFinite));
+  const n=days.length;
+  const totals=Array.from({length:13},(_,j)=>{
+    const inbound=M.sum(days,([,v])=>v[j*2]),out=M.sum(days,([,v])=>v[j*2+1]);
+    return {j,inbound,out,total:inbound+out};
+  }).sort((a,b)=>b.total-a.total);
+  return {n,totals,sum:M.sum(totals,x=>x.total),inbound:M.sum(totals,x=>x.inbound),out:M.sum(totals,x=>x.out)};
+}
+function shanghaiRail(){
+  const z=shanghaiYear(db.shanghai.links),{n,totals,sum}=z;
+  const ref='https://export.shobserver.com/baijiahao/html/890550.html',rail=280000;
+  const src=link(ref,t('《2024 年上海市综合交通发展分析报告》报道','Report on Shanghai transport in 2024 (Chinese)'));
+  const head=titleBlock(t('上海与江苏，每天多少人次往来？','How many trips link Shanghai and Jiangsu?'),
+    t('2024 年 · 双向日均。铁路和全方式分别列出。','2024 · Daily means, both directions. Rail and all modes are shown separately.'),railChoice());
+  viewContent(head+`
+    <section class="sheet rail-info">
+      ${stats([[t('铁路到发日均','Reported rail mean'),scale(rail),unit()+t(' · 全年发布值',' · full year')],
+        [t('图谱全方式日均','Atlas · all modes'),scale(sum/n),unit()+t(' · 完整日估算',' · est. on complete days')],
+        [t('苏沪间完整日','Eligible dates'),n+' / 366',t('每天均有 26 个方向','All 26 directions present')]])}
+      <p>${t('铁路数来自','Rail data from ')}${src}${t('，覆盖全年。图谱按 13 市与上海的 26 个方向筛选，每条线路只计一次。5 月 27 日、29 日有方向缺失，未纳入日均。',' for the full year. Each route between Shanghai and Jiangsu is counted once. May 27 and 29 lack one or more of the 26 directions and are excluded from the atlas mean.')}</p>
+      <p>${t('铁路只覆盖一种出行方式。两组数字的样本日期、交通方式和计数规则不同，不能用相除的结果推算铁路分担率、漏报率或修正系数。','The figures cover different dates, modes and counting rules. Their ratio cannot establish a rail share, a missing-trip rate or an adjustment factor.')}</p>
+    </section>
+    <section class="sheet">
+      ${heading(t('上海和哪座江苏城市往来最多？','Which city has the most trips with Shanghai?'),t('图谱估算 · 日均人次','Atlas estimate · trips per day'))}
+      ${note(t(`${city(totals[0].j)}与上海日均 <b>${trips(totals[0].total/n)}</b>，占上海与江苏全部 13 市双向估算人次的 <b>${pct(totals[0].total/sum,2)}</b>。点选城市查看双城走势。`,`${city(totals[0].j)} leads with <b>${trips(totals[0].total/n)}</b> a day, <b>${pct(totals[0].total/sum,2)}</b> of trips between Shanghai and Jiangsu. Select a city to see both directions.`))}
+      ${table([t('城市','City'),t('上海出发','From Shanghai'),t('抵达上海','To Shanghai'),t('双向合计','Both ways'),t('往来占比','Share')],
+        totals.map(r=>`<tr><td><button class="linkbtn" data-sh-pair="${r.j}">${city(r.j)}</button></td><td>${fmt(r.out/n,1)}</td><td>${fmt(r.inbound/n,1)}</td>
+          <td class="withbar"><span style="width:${100*r.total/totals[0].total}%"></span>${fmt(r.total/n,1)}</td><td>${pct(r.total/sum,2)}</td></tr>`).join(''))}
+      <p class="fine">${t('上表按完整日估算合计排序，每个城市的占比都以 13 市总量为分母。右上角可导出含来源、分母和累计值的表格。','Shares use the sum for all 13 cities on the same days. Export the table with totals, denominators and sources.')}</p>
+    </section>
+    <div class="filters"><a class="secondary" href="${GITHUB}/blob/main/docs/SHANGHAI.md" target="_blank" rel="noopener noreferrer">${icon('book')} ${t('上海数据说明','Shanghai notes')}</a>
+      <button class="secondary" id="rail-about">${t('查看全图覆盖','Atlas coverage')}</button></div>`,
+   ()=>download('Shanghai_Jiangsu_2024',[
+      ['year','scope','jiangsu_city','days','from_shanghai_total','to_shanghai_total','both_directions_total','mean_daily_trips','share_of_atlas_trips','source'],
+      [2024,'rail_reported_full_year','all',366,null,null,null,rail,null,ref],
+      [2024,'atlas_all_modes_complete_days','all',n,z.out,z.inbound,sum,+(sum/n).toFixed(4),1,CREDIT],
+      ...totals.map(r=>[2024,'atlas_all_modes_complete_days',city(r.j),n,r.out,r.inbound,r.total,+(r.total/n).toFixed(4),+(r.total/sum).toFixed(9),CREDIT])
+    ]));
+  railSwitch();
+  for(const b of $$('[data-sh-pair]'))b.onclick=()=>{
+    setNetwork('delta');Object.assign(S,{a:13,b:+b.dataset.shPair,from:'20240101',to:'20241231'});navigate('pair');
+  };
+  $('rail-about').onclick=()=>navigate('about');
+}
 function regionalView(){
+  if(S.series==='shanghai')return shanghaiRail();
   const z=db.regional[S.series],su=S.series==='suzhou',shared=S.sample==='matched';
   const test=z.rows.filter(r=>r.year===2025&&(!shared||r.previous!=null));
   const scope=su?t('苏州全市铁路发送与到达合计','Suzhou rail arrivals and departures'):t('江苏全省铁路发送量','Rail departures across Jiangsu');
   const story=su?(shared?t('只比较端午和国庆。图谱换算在国庆更接近公布量，上年同节日均在端午更接近。','Only Dragon Boat and National Day have prior-year data. Scaling wins on National Day and loses on Dragon Boat.'):
     t('春节高估 83.71 万人次，占三个假期绝对误差的约 83%。春节缺少范围明确的上年数据。','Spring Festival accounts for about 83% of total absolute error. A comparable prior-year value is unavailable.')):
     t('清明和五一都出现低估。两个假期用上年的日均铁路客流推算，误差都更小。','Both holidays are underestimated. The previous year’s daily average is closer in both cases.');
-  const choose=buttons('rail-series',[['suzhou',t('苏州到发','Suzhou')],['jiangsu',t('全省发送','Jiangsu')]],S.series);
+  const choose=railChoice();
   const mode=buttons('rail-sample',[['all',t('所有检验假期','All tests')],['matched',t('有上年对照','Matched')]],S.sample);
   const h=t('图谱能解释假期铁路客流吗？','How well does the atlas track holiday rail traffic?');
   const outline=t('用 2023–2024 年的假期数据估计铁路客流，再和 2025 年的实际通报比较。','We fit a scale on 2023–24 holiday totals and check it against 2025 rail reports.');
@@ -148,7 +205,8 @@ function regionalView(){
       <a href="${GITHUB}/blob/main/docs/rail-check.csv" target="_blank" rel="noopener noreferrer" class="secondary">${icon('download')} ${t('两组完整数据 CSV','Both series in CSV')}</a>
       <button class="secondary" id="rail-about">${t('查看全图覆盖','Atlas coverage')}</button></div>`,
       ()=>download('jiangsu-rail-check-'+S.series,railCSV(z)));
-  for(const [id,key] of [['rail-series','series'],['rail-sample','sample']]){
+  railSwitch();
+  for(const [id,key] of [['rail-sample','sample']]){
     for(const b of $$('#'+id+' button')) b.onclick=()=>{
       S[key]=b.dataset.value; rerender(regionalView);
       $(id).querySelector('[aria-pressed=true]').focus({preventScroll:true});

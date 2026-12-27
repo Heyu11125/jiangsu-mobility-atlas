@@ -13,14 +13,18 @@ const read = name => fs.readFileSync(path.join(__dirname, '../web/data', name));
 const data = M.ingest(JSON.parse(read('flows.json')));
 const days = M.days('20200101','20251231');
 const width = 366;
-for (let k = 0; k < 26; k++) {
+const expanded = process.argv.includes('--include-shanghai');
+const delta = expanded ? M.expand(data, JSON.parse(read('shanghai.json'))) : null;
+for (let k = 0; k < (expanded ? 28 : 26); k++) {
   const city = Math.floor(k/2);
   const dir = k%2 ? 'in' : 'out';
   const stream = zlib.gunzipSync(read('outside/'+String(k).padStart(2,'0')+'.bin'));
   const other = M.decode(stream,data.dates.length);
   const buf = Buffer.alloc(4*days.length*width,0xff);
   for (const [i,day] of days.entries()) {
-    const {list,total,known} = M.daily(data,day,city,dir,'all',other);
+    const {list,total,known} = expanded
+      ? M.mapDaily(data,delta,day,city,dir,'all',other)
+      : M.daily(data,day,city,dir,'all',other);
     assert.equal(known,list.length);
     assert.equal(total,known ? M.sum(list,row=>row.v) : null);
     let last = Infinity;
