@@ -19,6 +19,7 @@
 | 合计 | **2,043** | **2,029** | **2,030** | **2,027** | **53,059** | **371,490** | **336** |
 
 - [2,192 天逐日核查表](network-coverage.csv)保留 149 个整日无记录日期，整日缺失时方向计数留空。其余日期共缺 336 格，其中[江苏省内 277 格](missing-directions.csv)，[沪苏之间 59 格](shanghai-missing.csv)。
+- [网页导出表](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about&net=delta)中，`status`、`shanghai_jiangsu_status`、`js_sh_status` 分别表示江苏省内 156 个方向、沪苏之间 26 个方向、苏沪全网 182 个方向的覆盖状态。可用 `complete`、`partial`、`absent` 筛选完整日、部分缺失日、整日缺失日。整日无记录时，理论方向数保留，实际记录数和异常标记留空。
 - [2020 年 3 月 6 日](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&net=delta&city=13&dir=out&scope=delta&day=20200306)和[2024 年 5 月 27 日](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&net=delta&city=13&dir=out&scope=delta&day=20240527)，上海去江苏的 13 个方向全部缺失，江苏去上海的 13 个方向都有记录。江苏内部仍然完整。不能把缺失一侧填成零，也不能用另一侧替代。
 - 地图显示已披露值，可浏览缺口。双城排名、城市年度日均和模型分别使用所选网络完整日。沪苏年度通道表只要求 26 个跨界方向完整。
 - 上游只披露进入迁入或迁出前 100 榜单的线路。平台用户构成、榜单截断和模型标定都会影响结果。即使全部 182 个方向都有记录，也无法证明覆盖了全部人群和出行。
@@ -106,6 +107,8 @@ python research/full_check.py ../atlas-sources --workers 4
 [Map](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en&net=delta&scope=delta&city=13) · [One-page portfolio](shanghai.en.pdf) · [Daily comparison](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&net=delta&a=13&b=4&from=20251001&to=20251008&lang=en) · [Rail context](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=local&net=delta&series=shanghai&lang=en)
 
 Shanghai is a single municipal node. The atlas can switch between 78 Jiangsu pairs and 91 pairs including Shanghai. Of 2,192 dates, 2,027 have all 182 directions, 16 are partial and 149 are absent. On 6 March 2020 and 27 May 2024, all 13 Shanghai departures are missing despite complete coverage within Jiangsu. Missing values remain unknown.
+
+In the [daily coverage export](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=about&net=delta&lang=en), filter `status` for Jiangsu (156 directions), `shanghai_jiangsu_status` for Shanghai–Jiangsu (26) or `js_sh_status` for all 14 cities (182). On dates marked `absent`, the possible counts remain visible while recorded counts and review flags are blank.
 
 The original Jiangsu subset includes all 53,059 links with Shanghai. Adding 1,350,912 links between Shanghai and other listed areas gives 11,432,471 unique intercity records. Every listed row matches across the two source formats. An independent check of 61,376 map queries found no differences in values or gaps across 22,463,616 cells. The release covers observed top-list links and cannot establish complete population coverage.
 

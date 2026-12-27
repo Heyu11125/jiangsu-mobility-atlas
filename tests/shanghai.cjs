@@ -136,6 +136,24 @@ for(const file of ['common','regional','quality','charts','views'])vm.runInConte
 const run=code=>vm.runInContext(code,v);
 v.dbNames=names;v.sh=sh;v.jd=j;v.ad=a;v.qa=qa;
 run('Object.assign(db,{names:dbNames,shanghai:sh,data:jd,delta:ad,audit:qa})');
+// Match the exported fields to the independently generated ledger, including blank days.
+const [cols,...coverage]=JSON.parse(run('JSON.stringify(coverageRows())'));
+const ledger=read('../docs/network-coverage.csv').toString('utf8').trim().split(/\r?\n/).slice(1);
+assert.equal(coverage.length,2192);
+assert.equal(ledger.length,coverage.length);
+const fields=['date','status','shanghai_jiangsu_status','js_sh_status',
+  'local_routes_recorded','shanghai_jiangsu_routes','js_sh_routes_recorded'];
+for(const [i,row] of coverage.entries()){
+  assert.equal(row.length,cols.length);
+  const item=Object.fromEntries(cols.map((key,n)=>[key,row[n]]));
+  // The first seven fields are quoted ISO dates, statuses and integer counts only.
+  const expected=ledger[i].split(',',7).map(s=>s.slice(1,-1));
+  assert.deepEqual(fields.map(k=>String(item[k]??'')),expected,item.date);
+  assert.deepEqual([item.local_routes_possible,item.shanghai_jiangsu_routes_possible,item.js_sh_routes_possible],[156,26,182]);
+  for(const k of ['national_scale_alert','national_sparse_alert','extreme_external_rows']){
+    assert.equal(item[k]===null,item.status==='absent',item.date+' '+k);
+  }
+}
 const rail=run('shanghaiYear(sh.links)');
 assert.deepEqual([rail.n,rail.sum,rail.out,rail.inbound,rail.totals[0].j],[364,778651268,389398972,389252296,4]);
 assert.equal(run("city(85)"),'北京');

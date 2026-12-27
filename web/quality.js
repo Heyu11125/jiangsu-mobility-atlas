@@ -97,13 +97,14 @@ function scaleNotes(){
       <p>${t('另有 21 条跨省记录达到同方向历史中位数的 100 倍且至少 1,000 人次。筛查要求至少 30 个有记录日，无法据此判定数据错误。','On routes with at least 30 recorded days, 21 cross-province entries are at least 1,000 trips and 100 times their historical median. A flag alone does not establish error.')}</p>
     </details>
     <button id="coverageCsv" class="secondary">${icon('download',16)} ${t('导出逐日覆盖表','Export daily coverage')}</button>
+    <p class="fine">${t('表中分别标注江苏省内、上海与江苏之间、苏沪全网的覆盖情况。整日缺失标为 absent，已记录方向数和异常标记留空。','The CSV reports coverage separately for Jiangsu, Shanghai–Jiangsu links and all 14 cities. On dates marked absent, recorded counts and review flags are blank.')}</p>
   </section>
   <div class="aboutgrid">
     <article class="sheet prose">
       <h2>${t('有修正因子吗？','How are estimates calibrated?')}</h2>
       <p>${t('有。作者根据互联网和移动互联网普及率调整指数，用交通运输部 110 个日总量和 9 个月总量做全国校准。','Yes. The authors adjust the index using internet and mobile internet penetration, then calibrate it with 110 daily and nine monthly transport ministry totals. ')}${source} ${t('每天使用一个全国换算系数。若同一方向两端都有估计值，保留较小值。作者未给未披露线路分摊余量。','uses a common national factor per day. For two estimates of the same direction the smaller is kept. Unreported routes receive no redistribution.')}</p>
       <p class="formula">${t('当日换算系数 = 模型估计的全国人次 ÷ 调整后的全国指数','Daily factor = modelled national trips ÷ adjusted national index')}</p>
-      <p>${t('将源文件全国线路按这 110 天加总，仅相当于对应全国统计合计的 ','Across these 110 dates, the released nationwide route sum is ')}<b>${pct(n.ratio,2)}</b>${t('。全国统计还包含城乡间等跨区域出行。这个比值无法推算江苏或上海的漏报率，因此图谱未再次放大数值。',' of the ministry aggregate. Official totals also cover movements such as urban–rural trips. This ratio cannot measure undercount in Jiangsu. The atlas applies no further scaling.')}</p>
+      <p>${t('将源文件全国线路按这 110 天加总，仅相当于对应全国统计合计的 ','Across these 110 dates, the released nationwide route sum is ')}<b>${pct(n.ratio,2)}</b>${t('。全国统计还包含城乡间等跨区域出行。这个比值无法推算江苏或上海的漏报率，因此图谱未再次放大数值。',' of the ministry aggregate. Official totals also cover movements such as urban–rural trips. This ratio cannot measure undercount in Jiangsu or Shanghai. The atlas applies no further scaling.')}</p>
     </article>
     <aside class="sheet prose">
       <h2>${t('能精确到一条线路吗？','How reliable is one route?')}</h2>
@@ -118,13 +119,23 @@ function wireQuality(){
     if(db.data.count[d]===156&&db.delta.count[d]<182){setNetwork('delta');mapDay(d,13);}
     else mapDay(d,S.city);
   };
-  $('coverageCsv').onclick=()=>download('Jiangsu_daily_coverage_2020_2025',[
-    ['date','status','local_routes_recorded','local_routes_possible','js_sh_status','js_sh_routes_recorded','js_sh_routes_possible','shanghai_jiangsu_routes','national_scale_alert','national_sparse_alert','extreme_external_rows','source'],
-    ...M.days('20200101','20251231').map(d=>[M.iso(d),!db.data.count[d]?'absent':db.data.count[d]<156?'partial':'complete',
-      db.data.count[d]??0,156,!db.delta.count[d]?'absent':db.delta.count[d]<182?'partial':'complete',
-      db.delta.count[d]??0,182,db.data.count[d]?db.delta.count[d]-db.data.count[d]:null,
-      +!!db.audit.national.low[d],+!!db.audit.national.thin[d],db.data.count[d]?db.audit.extremes.filter(x=>x[0]===d).length:null,CREDIT])
-  ]);
+  $('coverageCsv').onclick=()=>download('Jiangsu_daily_coverage_2020_2025',coverageRows());
+}
+function coverageRows(){
+  // Preserve a recorded zero. Only a missing observation becomes an empty CSV field.
+  const status=(n,total)=>n==null?'absent':n<total?'partial':'complete';
+  const rows=[['date','status','local_routes_recorded','local_routes_possible','js_sh_status','js_sh_routes_recorded','js_sh_routes_possible','shanghai_jiangsu_routes','national_scale_alert','national_sparse_alert','extreme_external_rows','source','shanghai_jiangsu_status','shanghai_jiangsu_routes_possible']];
+  for(const d of M.days('20200101','20251231')){
+    const js=db.data.count[d]??null,all=db.delta.count[d]??null;
+    const cross=js==null||all==null?null:all-js;
+    const flags=js==null?[null,null,null]:[
+      +!!db.audit.national.low[d],+!!db.audit.national.thin[d],
+      db.audit.extremes.filter(x=>x[0]===d).length
+    ];
+    rows.push([M.iso(d),status(js,156),js,156,status(all,182),all,182,cross,
+      ...flags,CREDIT,status(cross,26),26]);
+  }
+  return rows;
 }
 function includedAlerts(rows){
   const picked=rows.filter(r=>alertDetail(r.d)).map(r=>M.iso(r.d));
