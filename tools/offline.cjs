@@ -17,6 +17,8 @@ for(let k=0;k<28;k++){
   assets[name]=get('data/'+name).toString('base64');
 }
 let html=text('index.html');
+if(process.argv[4]==='--outlook')html=html.replace('<html lang="zh-CN">','<html lang="zh-CN" data-start="outlook">');
+else if(process.argv.length>4)throw Error('Expected an optional --outlook after the sharing URL');
 const scripts=[...html.matchAll(/<script src="\.\/([a-z]+\.js)" defer><\/script>/g)].map(m=>m[1]);
 const escape=x=>x.replace(/<\/script/gi,'<\\/script');
 const inline=content=>'<script>\n'+escape(content)+'\n</script>';
@@ -26,7 +28,7 @@ html=html.replace(/<script src="\.\/[a-z]+\.js" defer><\/script>\s*/g,'')
   .replace('./mark.svg','data:image/svg+xml;base64,'+get('mark.svg').toString('base64'))
   .replace(/<link rel="stylesheet" href="\.\/atlas\.css">/,()=>'<style>\n'+text('atlas.css')+'\n</style>')
   .replace('</body>',()=>all+'\n</body>');
-if(Object.keys(assets).length!==40||scripts.length!==9||html.includes('src="./'))throw Error('Review the list of assets');
+if(Object.keys(assets).length!==44||scripts.length!==10||html.includes('src="./'))throw Error('Review the list of assets');
 fs.mkdirSync(path.dirname(target),{recursive:true});
 fs.writeFileSync(target,html);
 console.log(Object.keys(assets).length,'data assets,',scripts.length,'scripts,',Buffer.byteLength(html),'bytes');

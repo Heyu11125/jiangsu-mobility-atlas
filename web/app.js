@@ -10,11 +10,12 @@ function header(){
     ['map',t('流向地图','Flow map')],
     ['pair',t('双城分析','City pairs')],
     ['cities',t('城市对照','Cities')],
-    ['forecast',t('预测回测','Backtest')],
+    ['outlook',t('年度趋势','Outlook')],
+    ['forecast',t('次日回测','Backtest')],
     ['local',t('本地核验','Rail check')],
     ['about',t('数据与方法','Methods')]
   ];
-  const shortNav=t(['地图','双城','城市','回测','核验','方法'],['Map','Pairs','Cities','Test','Rail','About']);
+  const shortNav=t(['地图','双城','城市','趋势','回测','核验','方法'],['Map','Pairs','Cities','Trend','Test','Rail','About']);
   document.title=branding()+' · '+nav.find(x=>x[0]===S.view)[1];
   $('skip').textContent=t('跳至内容','Skip to content');
   $('top').innerHTML=`<button id="brand" title="${t('返回图谱首页','Atlas home')}">
@@ -38,7 +39,13 @@ function header(){
   $('lang').onclick=()=>{S.lang=S.lang==='zh'?'en':'zh';render();remember();$('lang').focus({preventScroll:true});};
   $('share').onclick=share;
   $('export').onclick=()=>{stopPlayer();exportRows?.();};
-  for(const b of $$('[data-view]'))b.onclick=()=>navigate(b.dataset.view);
+  for(const b of $$('[data-view]'))b.onclick=()=>{
+    if(b.dataset.view==='outlook'&&S.view!=='outlook'){
+      if(S.area!=='cross'||S.net==='province')S.area=S.net;
+      S.lens='network';normalizeOutlook(S);
+    }
+    navigate(b.dataset.view);
+  };
 }
 function navigate(view) {
   S.view=view;remember(true);render();window.scrollTo(0,0);
@@ -60,6 +67,7 @@ function render(){
   if(S.view==='pair')pairView();
   if(S.view==='cities')citiesView();
   if(S.view==='forecast')forecastView();
+  if(S.view==='outlook')outlookView();
   if(S.view==='local')regionalView();
   if(S.view==='about')aboutView();
 }

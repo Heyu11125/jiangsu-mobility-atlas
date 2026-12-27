@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 418" width="1120" height="418" role="img" aria-labelledby="title description">
+<title id="title">Jiangsu and Shanghai annual mobility outlook</title>
+<desc id="description">Five years of estimated daily trips and two conditional projections. The damped scenario matched the direction in 1 of 3 historical comparisons.</desc>
+<defs><pattern id="stripe" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(40)"><rect width="8" height="8" fill="#5d4637"/><rect width="4" height="8" fill="#ffc07c"/></pattern></defs>
+<rect width="1120" height="418" fill="#0c1e2d" rx="20"/>
+<g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<text x="40" y="44" font-size="16" text-anchor="start" font-weight="650" fill="#54dfcd">JIANGSU + SHANGHAI    /    182 DIRECTED ROUTES</text>
+<text x="40" y="85" font-size="30" text-anchor="start" font-weight="650" fill="#f4faff">Daily trips by year</text>
+<text x="40" y="113" font-size="17" text-anchor="start" font-weight="400" fill="#a9c3d4">Millions per day, equally weighted across months</text>
+<path d="M666 32L666 352" stroke="#335064"/>
+<text x="52" y="326" font-size="16" text-anchor="end" font-weight="400" fill="#a9c3d4">0</text>
+<path d="M65 320L634 320" stroke="#335064"/>
+<text x="52" y="272" font-size="16" text-anchor="end" font-weight="400" fill="#a9c3d4">3</text>
+<path d="M65 266L634 266" stroke="#335064"/>
+<text x="52" y="218" font-size="16" text-anchor="end" font-weight="400" fill="#a9c3d4">6</text>
+<path d="M65 212L634 212" stroke="#335064"/>
+<text x="52" y="164" font-size="16" text-anchor="end" font-weight="400" fill="#a9c3d4">9</text>
+<path d="M65 158L634 158" stroke="#335064"/>
+<rect x="83" y="211.801" width="46" height="108.199" fill="#40bfae" rx="4"/>
+<text x="106" y="201.80" font-size="19" text-anchor="middle" font-weight="650" fill="#54dfcd" paint-order="stroke" stroke="#0c1e2d" stroke-width="5">6.01</text>
+<text x="106" y="345" font-size="17" text-anchor="middle" font-weight="500" fill="#a9c3d4">2021</text>
+<rect x="164" y="216.781" width="46" height="103.219" fill="#40bfae" rx="4"/>
+<text x="187" y="206.78" font-size="19" text-anchor="middle" font-weight="650" fill="#54dfcd" paint-order="stroke" stroke="#0c1e2d" stroke-width="5">5.73</text>
+<text x="187" y="345" font-size="17" text-anchor="middle" font-weight="500" fill="#a9c3d4">2022</text>
+<rect x="245" y="185.054" width="46" height="134.946" fill="#40bfae" rx="4"/>
+<text x="268" y="175.05" font-size="19" text-anchor="middle" font-weight="650" fill="#54dfcd" paint-order="stroke" stroke="#0c1e2d" stroke-width="5">7.50</text>
+<text x="268" y="345" font-size="17" text-anchor="middle" font-weight="500" fill="#a9c3d4">2023</text>
+<rect x="326" y="186.795" width="46" height="133.205" fill="#40bfae" rx="4"/>
+<text x="349" y="176.80" font-size="19" text-anchor="middle" font-weight="650" fill="#54dfcd" paint-order="stroke" stroke="#0c1e2d" stroke-width="5">7.40</text>
+<text x="349" y="345" font-size="17" text-anchor="middle" font-weight="500" fill="#a9c3d4">2024</text>
+<rect x="407" y="176.519" width="46" height="143.481" fill="#40bfae" rx="4"/>
+<text x="430" y="166.52" font-size="19" text-anchor="middle" font-weight="650" fill="#54dfcd" paint-order="stroke" stroke="#0c1e2d" stroke-width="5">7.97</text>
+<text x="430" y="345" font-size="17" text-anchor="middle" font-weight="500" fill="#a9c3d4">2025</text>
+<rect x="488" y="169.796" width="46" height="150.204" fill="url(#stripe)" rx="4"/>
+<text x="511" y="159.80" font-size="19" text-anchor="middle" font-weight="650" fill="#ffc07c" paint-order="stroke" stroke="#0c1e2d" stroke-width="5">8.34</text>
+<text x="511" y="345" font-size="17" text-anchor="middle" font-weight="500" fill="#ffc07c">2026</text>
+<rect x="569" y="166.302" width="46" height="153.698" fill="url(#stripe)" rx="4"/>
+<text x="592" y="156.30" font-size="19" text-anchor="middle" font-weight="650" fill="#ffc07c" paint-order="stroke" stroke="#0c1e2d" stroke-width="5">8.54</text>
+<text x="592" y="345" font-size="17" text-anchor="middle" font-weight="500" fill="#ffc07c">2027</text>
+<text x="703" y="44" font-size="16" text-anchor="start" font-weight="650" fill="#54dfcd">HISTORICAL CHECKS   /   36 MONTHS</text>
+<text x="703" y="85" font-size="28" text-anchor="start" font-weight="650" fill="#f4faff">Two-year data gap</text>
+<text x="703" y="125" font-size="21" text-anchor="start" font-weight="650" fill="#f4faff">14.51%  pooled monthly WAPE</text>
+<text x="703" y="170" font-size="16" text-anchor="start" font-weight="400" fill="#a9c3d4">Target</text>
+<text x="914" y="170" font-size="16" text-anchor="end" font-weight="400" fill="#a9c3d4">WAPE</text>
+<text x="1076" y="170" font-size="16" text-anchor="end" font-weight="400" fill="#a9c3d4">YoY direction</text>
+<path d="M703 181L1076 181" stroke="#335064"/>
+<text x="703" y="206" font-size="18" text-anchor="start" font-weight="400" fill="#f4faff">2023</text>
+<text x="914" y="206" font-size="18" text-anchor="end" font-weight="500" fill="#f4faff">19.82%</text>
+<text x="1076" y="206" font-size="18" text-anchor="end" font-weight="600" fill="#ffc07c">Miss</text>
+<path d="M703 220L1076 220" stroke="#335064"/>
+<text x="703" y="245" font-size="18" text-anchor="start" font-weight="400" fill="#f4faff">2024</text>
+<text x="914" y="245" font-size="18" text-anchor="end" font-weight="500" fill="#f4faff">17.62%</text>
+<text x="1076" y="245" font-size="18" text-anchor="end" font-weight="600" fill="#ffc07c">Miss</text>
+<path d="M703 259L1076 259" stroke="#335064"/>
+<text x="703" y="284" font-size="18" text-anchor="start" font-weight="400" fill="#f4faff">2025</text>
+<text x="914" y="284" font-size="18" text-anchor="end" font-weight="500" fill="#f4faff">6.63%</text>
+<text x="1076" y="284" font-size="18" text-anchor="end" font-weight="600" fill="#54dfcd">Match</text>
+<text x="703" y="334" font-size="21" text-anchor="start" font-weight="600" fill="#ffc07c">Direction matched in 1 of 3 tests.</text>
+<path d="M40 366L1076 366" stroke="#335064"/>
+<text x="40" y="396" font-size="17" text-anchor="start" font-weight="500" fill="#54dfcd">2021–25  ·  DIMNet-CPC v3 estimates</text>
+<text x="406" y="396" font-size="17" text-anchor="start" font-weight="500" fill="#ffc07c">2026–27  ·  Damped trend scenario using data through 2025</text>
+</g></svg>

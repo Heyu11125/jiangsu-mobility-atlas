@@ -1,12 +1,22 @@
 # 江苏人口流动图谱 · Jiangsu Mobility Atlas
 
-[在线探索](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)　·　[中文作品单页](docs/shanghai.pdf)　·　[English](README.en.md)　·　[上海数据核查](docs/SHANGHAI.md)　·　[方法与复现](docs/METHODS.md)　·　[引用和来源](docs/SOURCES.md)
+[在线探索](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/) · [2027 年展望](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=outlook&area=delta&target=2027) · [作品单页](docs/shanghai.pdf) · [English](README.en.md) · [上海核查](docs/SHANGHAI.md) · [复现](docs/METHODS.md) · [来源](docs/SOURCES.md)
 
 [![2025 年 10 月 1 日，上海流向江苏 13 市的估算人次与全年趋势](web/cover.png)](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/)
 
 **上海与苏州之间，哪天出行方向反转？** 2025 年国庆中秋假期，前五天从上海去苏州的人次更多。从 10 月 6 日起，连续三天反过来。打开[双城走势](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&net=delta&a=13&b=4&from=20251001&to=20251008)可以逐日查看双向估算、差额和全网排名。
 
 本项目以 2020–2025 年 [DIMNet-CPC v3](https://doi.org/10.6084/m9.figshare.33154163.v3) 为基础。每条线表示一天内一个方向的**估算人次**。同一个人可以多次出行。图谱无法识别个人轨迹、出行目的或定居迁移。
+
+## 哪些规律可以延续到 2027 年？
+
+苏沪 14 市在 2021–2025 年有一个重复出现的现象。**10 月日均每年都高于当年均值，7 月每年都低于当年均值。** 但全年最忙的月份依次是 10 月、11 月、4 月、5 月和 10 月。打开[历年对照与五种预测方案](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=outlook&area=delta&target=2027)可切换全网、单城或[沪苏双城](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=outlook&area=delta&target=2027&lens=pair&origin=13&dest=4&flow=both)。
+
+[![2021–2025 年苏沪 14 市历史估算与两年情景，单位为百万人次每日。同比方向三次判中一次。](docs/outlook.svg)](docs/OUTLOOK.md)
+
+每个方向用日历岭回归学习季节差异，再单独设定年度水平。若最近下半年的增速逐步衰减，2027 年日均约 **853.88 万人次**，比推算的 2026 年高 **2.33%**。维持 2025 年水平则为 797.12 万人次。这里每月等权，2026 和 2027 年均为情景推算。
+
+同样相隔两年的三轮历史检验中，趋势延续的月度 WAPE 为 14.51%，沿用同月为 17.69%。**同比方向和最高月分别只命中 1 次**，不足以断言明年增长。另列 2015–2025 年及 2026 年部分铁路统计作长期参照。[算法与限制](docs/OUTLOOK.md) · [逐月情景](docs/outlook-projections.csv) · [回测](docs/outlook-backtests.csv) · [铁路来源](docs/rail-history.csv)
 
 ## 从四个问题开始
 
@@ -77,6 +87,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```sh
 node tests/atlas.cjs
 node tests/shanghai.cjs
+node tests/outlook.cjs
 node research/shanghai-tables.cjs --check
 node research/verify-cases.cjs
 node research/regional.cjs

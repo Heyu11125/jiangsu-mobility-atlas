@@ -1,12 +1,22 @@
 # Jiangsu Mobility Atlas
 
-[Explore in English](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en&net=delta&city=13&scope=delta) · [One-page overview](docs/shanghai.en.pdf) · [中文版](README.md) · [Shanghai audit](docs/SHANGHAI.md#english) · [Reproduction](docs/METHODS.md) · [Credits](docs/SOURCES.md#english)
+[Explore in English](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en&net=delta&city=13&scope=delta) · [2027 outlook](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=outlook&area=delta&target=2027&lang=en) · [Overview](docs/shanghai.en.pdf) · [中文版](README.md) · [Shanghai audit](docs/SHANGHAI.md#english) · [Reproduction](docs/METHODS.md) · [Credits](docs/SOURCES.md#english)
 
 [![Estimated departures from Shanghai to 13 Jiangsu cities on 1 October 2025](web/cover.png)](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=map&lang=en&net=delta&city=13&scope=delta)
 
 **When did the larger flow between Shanghai and Suzhou change direction?** During China’s October holiday in 2025, the larger flow was Suzhou-bound for five days and Shanghai-bound for the next three. [Compare both directions](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=pair&net=delta&a=13&b=4&from=20251001&to=20251008&lang=en) or [check the daily ranks](docs/shanghai-holiday.csv).
 
 This interactive atlas covers 2020–2025. Choose **Jiangsu + Shanghai** for 91 city pairs or **Jiangsu only** for 78. Explore the map, compare cities, inspect the coverage of each date and evaluate next-day predictions. Each view can be shared as a link.
+
+## Which patterns might continue into 2027?
+
+**October exceeded its annual daily mean in all five usable years. July fell below it in all five.** The annual peaks fell in October, November, April, May and October, respectively. Compare five methods for the [whole network](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=outlook&area=delta&target=2027&lang=en), a single city or [Shanghai–Suzhou](https://jiangsu-flow-atlas.russetshore512.chatgpt.site/#view=outlook&area=delta&target=2027&lens=pair&origin=13&dest=4&flow=both&lang=en).
+
+[![Annual daily means for 14 cities, with 2026 and 2027 projections and three retrospective checks](docs/outlook.svg)](docs/OUTLOOK.md#english)
+
+Ridge regression estimates the calendar profile per direction. Damping recent growth gives **8.539 million daily trips in 2027**, 2.33% above projected 2026. Holding the 2025 level gives 7.971 million. Months have equal weight. Both 2026 and 2027 are projections from the same history.
+
+With a two-year gap in travel data, pooled monthly WAPE was 14.51% for the damped scenario and 17.69% for repeating the last monthly profile. **Annual direction and peak month each matched just once in three tests.** Separate rail statistics cover 2015–25 and part of 2026. [Design and limits](docs/OUTLOOK.md#english) · [Projections](docs/outlook-projections.csv) · [Backtests](docs/outlook-backtests.csv) · [Rail sources](docs/rail-history.csv)
 
 ## Four starting points
 
@@ -68,6 +78,7 @@ Open [the local app](http://127.0.0.1:8000/#view=map&lang=en&net=delta&city=13&s
 ```sh
 node tests/atlas.cjs
 node tests/shanghai.cjs
+node tests/outlook.cjs
 node research/shanghai-tables.cjs --check
 node research/verify-cases.cjs
 node research/regional.cjs

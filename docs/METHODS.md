@@ -1,5 +1,9 @@
 # 方法与复现 · Methods and replication
 
+**年度趋势与预测**的代码和复算方法单列在[年度模型说明](OUTLOOK.md)。该模块用 2021–2025 年完整日的人次估算学习季节变化，按月汇总，检验 1 年和 2 年的数据间隔。2020 年保留合格月份，2026 和 2027 年均为推算。它和下文的次日回测采用不同的训练窗口、指标与预测目标。
+
+For the 2026–27 outlook, see the [annual design and checks](OUTLOOK.md#english). Run `python research/outlook.py`, `python tests/outlook.py`, `node tests/outlook.cjs` and `python tools/outlook-card.py` from the repository root. Tests use the published daily subsets and calendar plans.
+
 [图谱](https://jiangsu-flow-atlas.russetshore512.chatgpt.site) · [苏沪 14 市](SHANGHAI.md) · [江苏 13 市](COVERAGE.md) · [English overview](../README.en.md) · [来源与使用范围](SOURCES.md)
 
 ## 1. 从原始发布物重建

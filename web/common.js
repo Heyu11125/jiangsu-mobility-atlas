@@ -8,6 +8,7 @@ const EN="Nanjing Wuxi Xuzhou Changzhou Suzhou Nantong Lianyungang Huai'an Yanch
 const years=['2025','2024','2023','2022','2021','2020'];
 const palette=['#4ce2d2','#ffb46d','#a59cff','#64b8ff','#ff8d96'];
 const defaults={view:'map',lang:'zh',theme:'dark',city:0,dir:'out',scope:'province',net:'province',day:'20251001',
+  area:'delta',target:'2027',lens:'network',fit:'damped',origin:13,dest:4,flow:'both',
   selected:-1,speed:1,a:4,b:8,from:'20250125',to:'20250203',year:'2024',metric:'population',
   forecastCity:-1,month:'all',group:'all',method:'holiday',series:'suzhou',sample:'all'};
 const home={...defaults,net:'delta',scope:'delta',series:'shanghai',city:13,a:13,b:4,from:'20251001',to:'20251008'};
@@ -143,17 +144,20 @@ async function asset(path,binary=false) {
   return binary?new Uint8Array(await r.arrayBuffer()):r.json();
 }
 function readHash(){
-  const params=new URLSearchParams(location.hash.slice(1));
+  const start=typeof document!=='undefined'&&document.documentElement.dataset.start==='outlook';
+  const params=new URLSearchParams(location.hash.slice(1)||(start?'view=outlook&area=delta&target=2027':''));
   const state={...([...params.keys()].every(k=>['lang','theme'].includes(k))?home:defaults)};
   const allowed={
-    view:['map','pair','cities','forecast','local','about'],series:['suzhou','jiangsu','shanghai'],sample:['all','matched'],lang:['zh','en'],theme:['dark','light'],
+    view:['map','pair','cities','forecast','outlook','local','about'],series:['suzhou','jiangsu','shanghai'],sample:['all','matched'],lang:['zh','en'],theme:['dark','light'],
+    area:['delta','province','cross'],target:['2026','2027'],lens:['network','city','pair'],
+    fit:['damped','calendar','recent','repeat','flat'],flow:['out','in','both'],
     dir:['out','in'],scope:['delta','province','outside','all'],net:['delta','province'], year:years,
     metric:['population','gdp','passengers','roadKm','expresswayKm'],method:M.methods,
     month:['all',...Array.from({length:12},(_,i)=>pad(i+1))],
     group:['all','regular','holiday','work','shoulder']
   };
   for(const [k,list] of Object.entries(allowed)) if(list.includes(params.get(k))) state[k]=params.get(k);
-  for(const [k,min,max] of [['city',0,13],['a',0,13],['b',0,13],['selected',-1,365],['forecastCity',-1,13]]) {
+  for(const [k,min,max] of [['city',0,13],['a',0,13],['b',0,13],['selected',-1,365],['forecastCity',-1,13],['origin',0,13],['dest',0,13]]) {
     if(!params.has(k))continue;
     const n=+params.get(k);if(Number.isInteger(n)&&n>=min&&n<=max)state[k]=n;
   }
@@ -172,9 +176,41 @@ function readHash(){
   if(state.a===state.b)state.b=(state.a+1)%(state.net==='delta'?14:13);
   if(isRegional(state.scope)&&state.selected>=(state.net==='delta'?14:13))state.selected=-1;
   if(state.selected===state.city)state.selected=-1;
+  if(state.view==='outlook'){
+    if(!params.has('area')&&params.get('net')==='province')state.area='province';
+    state.net=state.area==='province'?'province':'delta';
+    state.scope=state.net;
+    if(state.net==='delta')state.series='shanghai';
+    normalizeOutlook(state);
+  }
   Object.assign(S,state);
 }
+function normalizeOutlook(s){
+  if(s.area==='province'){
+    if(s.origin===13)s.origin=4;
+    if(s.dest===13)s.dest=1;
+  }
+  if(s.area==='cross'&&s.lens==='pair'){
+    if(s.origin!==13&&s.dest===13){
+      s.dest=s.origin;
+      s.flow=s.flow==='in'?'out':s.flow==='out'?'in':'both';
+    }
+    s.origin=13;
+  }
+  if(s.dest===s.origin)s.dest=s.origin===4?1:4;
+  if(s.lens==='city'&&s.flow==='both')s.flow='out';
+}
 function hashFor(){
+  if(S.view==='outlook'){
+    const p=new URLSearchParams({view:S.view,area:S.area,target:S.target});
+    if(S.lens!=='network'){
+      p.set('lens',S.lens);p.set('origin',S.origin);
+      if(S.lens==='pair')p.set('dest',S.dest);
+      p.set('flow',S.flow);
+    }
+    for(const k of ['fit','lang','theme'])if(S[k]!==defaults[k])p.set(k,S[k]);
+    return '#'+p;
+  }
   const keys={
     map:['city','dir','scope','day','selected'],pair:['a','b','from','to'],
     cities:['city','year','metric'],forecast:['forecastCity','month','group','method'],local:['series','sample'],about:[]

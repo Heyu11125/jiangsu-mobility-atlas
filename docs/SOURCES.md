@@ -15,6 +15,9 @@ Zhibang Xu, Hua Zheng, Gang Xu & Jinfeng Ma (2026). [Daily Intercity Mobility Ne
 
 ## 其他资料
 
+- [年度预测](OUTLOOK.md)使用[2023–2025 年放假安排](../research/holidays.json)及[2021、2022、2026、2027 年安排](../research/outlook-holidays.json)。各年链接随数据记录。推算由图谱作者完成。
+- [铁路统计与链接](rail-history.csv)记录 2015–2025 年的江苏铁路客运量、上海铁路发送量及 2026 年部分时段通报。铁路数据独立列示，来源机构与城际出行估算的作者不同。
+
 - 上海年度资料单列在 [municipality.json](../web/data/municipality.json)。2020–2024 年取《上海统计年鉴 2025》的[年末常住人口](https://tjj.sh.gov.cn/tjnj/2025tjnj/C02/C0201B.htm)和[当年价地区生产总值](https://tjj.sh.gov.cn/tjnj/2025tjnj/C03/C0301B.htm)历史序列。2025 年分别取[统计公报](https://tjj.sh.gov.cn/tjgb/20260330/e0772941e8e041eaaad2df850b44ef98.html)和[年度经济运行情况](https://tjj.sh.gov.cn/tjxw/20260120/d3f4918a77484c77bed173db6aaef33c.html)。各地发布与修订时间不完全相同。
 - 上海公路通车里程和高速公路里程取 [2023 年鉴表 15.1](https://tjj.sh.gov.cn/tjnj/2023tjnj/C1501.htm)及 [2025 年鉴表 15.1](https://tjj.sh.gov.cn/tjnj/2025tjnj/C1501.htm)。[表 15.3](https://tjj.sh.gov.cn/tjnj/2025tjnj/C15/C1503B.htm)列上海跨省市公路旅客发送量，单列为背景，不替代江苏公路客运量。2025 年未核实的交通指标留空。
 - 2024 年沪苏铁路日均双向到发量取[《2024 年上海市综合交通发展分析报告》报道](https://export.shobserver.com/baijiahao/html/890550.html)。只用作年度量级参照。铁路与图谱的日期覆盖和方式范围不同。详见[苏沪说明](SHANGHAI.md)。
@@ -30,5 +33,7 @@ Zhibang Xu, Hua Zheng, Gang Xu & Jinfeng Ma (2026). [Daily Intercity Mobility Ne
 使用图谱或导出数据时，请同时注明图谱版本或提交号、访问日期、选取的日期与范围，以及原始数据的作者和 DOI。数据源许可与项目代码分开。当前仓库没有为项目自有代码另行指定开源许可证。
 
 ## English
+
+The [annual outlook](OUTLOOK.md#english) uses the original 2020–25 mobility estimates with [calendar plans](../research/holidays.json) and [additional years](../research/outlook-holidays.json). The atlas author produced the projections. [Rail statistics](rail-history.csv) are separate context, with a source for each figure.
 
 The atlas filters and re-encodes estimates, preserves missingness, adds coverage diagnostics and creates summaries, graphics and retrospective model comparisons. Cite the dataset above alongside this project, including your date range, scope, access date and repository commit. Upstream model outputs are covered by the authors’ CC BY 4.0 terms. Third-party platform records, official reference statistics and administrative inputs have separate terms. No raw platform data are bundled. Natural Earth vectors are public domain. No separate open-source licence has been selected for the atlas code.

@@ -58,6 +58,7 @@ function pairView() {
         <div class="balance"><i style="width:${100*m.x/(m.total||1)}%"></i></div>
         ${legendTags(keys)}${chartBox('pairplot',t('两座城市的逐日双向流量，精确数值见下方明细','Daily trips in both directions. Data table below.'))}
         <p class="fine">${t('点选日期可回到流向地图。空白处为未纳入日期。','Select a date to open the flow map. Gaps indicate excluded days.')}</p>
+        <button id="pairTrend" class="secondary">${icon('line',17)}${t('查看两城年度趋势','Explore annual pair trends')}</button>
       </section>
       <section class="sheet matrixSheet">${heading(t('流向矩阵','Origin–destination matrix'),t('行出发 · 列到达','Rows depart · columns arrive'))}
         ${matrixHTML(m)}<p class="fine" id="cellInfo">${t('金色框为所选方向，白色框为反向。选择方格可切换城市。','Gold selects the forward direction. A second outline marks its reverse. Select any cell.')}</p>
@@ -70,6 +71,7 @@ function pairView() {
     ['date','origin','destination','outbound_estimate','reverse_estimate','total','difference','national_review_flag','network','source'],
     ...m.rows.map(r=>[M.iso(r.d),aa,bb,r.x,r.y,r.total,r.gap,dailyFlag(r.d,S.net),S.net,CREDIT])
   ]):null);
+  if($('pairTrend'))$('pairTrend').onclick=()=>Outlook.openLens('pair',a,b);
   function adjust(o,focus){
     if(o.a===13||o.b===13)setNetwork('delta');
     Object.assign(S,o);rerender(pairView,focus);
@@ -146,6 +148,7 @@ function citiesView() {
         [t('完整日期','Complete days'),fmt(cmp.days),pct(cmp.days/M.span(y+'0101',y+'1231'))]])}
       ${legendTags(keys)}${chartBox('cityplot',t('逐日流入和流出估算人次','Daily estimates for arrivals and departures'))}
       <p class="fine">${t('点选日期查看当日线路。缺失日期在曲线上留空。','Select a date for the flow map. Missing dates are left blank.')}</p>
+      <button class="secondary" id="cityTrend">${icon('line',17)}${t('查看该市年度趋势','View annual city trends')}</button>
     </section>
     <section class="sheet citydata">${heading(city(i)+t(' · 年度指标',' · indicators'),y)}
       <dl>${Object.entries(fields).map(([k,[name,unit]])=>`<div><dt>${name}</dt><dd>${display(yearData.cities[i][k])} <small>${unit}</small></dd></div>`).join('')}</dl>
@@ -175,6 +178,7 @@ function citiesView() {
     ['year','city','indicator','unit','value','indicator_rank','mean_departures','departure_rank','eligible_cities','complete_days','spearman','indicator_sources','network','flow_source'],
     ...cmp.rows.map(r=>[y,city(r.i),key,u,r.value,r.rank,+r.mean.toFixed(4),r.flowRank,cmp.n,cmp.days,cmp.rho,(r.i===13?sh:yearData).sources.map(s=>s.url).join(' | '),S.net,CREDIT])
   ]));
+  $('cityTrend').onclick=()=>Outlook.openLens('city',i);
   connect('cityStats',v=>{if(+v===13)setNetwork('delta');S.city=+v;S.selected=-1;rerender(citiesView,'cityStats');});
   connect('year',v=>{S.year=v;rerender(citiesView,'year');});
   connect('indicator',v=>{S.metric=v;rerender(citiesView,'indicator');});
@@ -318,6 +322,12 @@ function aboutView() {
       <p>${t('上海与江苏的 53,059 条双向记录已经包含在上面的涉苏记录内。新增上海与其他名录地区间的 1,350,912 条记录后，苏沪图谱共 11,432,471 条不同的跨市记录。','The Jiangsu subset already contains 53,059 links with Shanghai. The 1,350,912 additional Shanghai links with other listed areas bring the atlas to 11,432,471 distinct intercity records.')}</p>
     </section>
     <section class="sheet prose">
+      <h2>${t('年度趋势能看多远？','How far ahead does the outlook go?')}</h2>
+      <p>${t('2021–2025 年的完整日用于学习季节变化。2020 年仅供回看。2026 和 2027 年从同一个出行数据截止点推算，分别检验相隔一年与两年的误差。铁路统计从 2015 年起单列。','Complete days in 2021–2025 inform the seasonal model. We display 2020 for context. The 2026 and 2027 scenarios share a travel cutoff and use separate validation horizons. Rail history starts in 2015.')}</p>
+      <p>${link(GITHUB+'/blob/main/docs/OUTLOOK.md',t('年度模型、预测限制与数据来源','Forecast design, limitations and sources'))}</p>
+      <button id="showOutlook" class="secondary">${t('比较年度情景','Compare annual scenarios')}</button>
+    </section>
+    <section class="sheet prose">
       <h2>${t('次日预测如何检验？','How are next-day estimates evaluated?')}</h2>
       <p>${t('分别对两个范围的各市拟合对数岭回归。2023 年各用 357 天训练，2024 年苏沪用 352 天、江苏用 358 天选择正则化强度。合并后分别用 709 天和 715 天重拟合，2025 年固定参数，按已知历史逐日预测。','Separate log-ridge models use 357 training days in 2023. Penalty selection in 2024 uses 352 dates with Shanghai and 358 for Jiangsu alone. Fits use 709 and 715 days respectively, with parameters frozen for 2025.')}</p>
       <p>${t('基础特征为过去 1、2、3、7、14、21、28 个自然日流量、四周同日中位数、星期、年周期和固定日期标记。扩展模型使用官方假期、调休与前后时段。共同样本为 300 天，苏沪 4,200 个城市日，江苏 3,900 个城市日。','The original features include 1, 2, 3, 7, 14, 21 and 28 calendar-day lags, a four-week same-weekday median, weekday, seasonality and fixed dates. The extension adds official breaks, schedule adjustments and adjacent dates. All methods use 300 dates, covering 4,200 city-days with Shanghai or 3,900 in Jiangsu alone.')}</p>
@@ -326,5 +336,6 @@ function aboutView() {
     </section>`);
   wireQuality();
   $('showlocal').onclick=()=>navigate('local');
+  $('showOutlook').onclick=()=>Outlook.openLens();
   $('showtest').onclick=()=>navigate('forecast');
 }
